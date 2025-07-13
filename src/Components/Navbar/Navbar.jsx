@@ -39,6 +39,11 @@ const Navbar = () => {
           Available Camps
         </NavLink>
       </li>
+      <li>
+        <NavLink to="/add-camp" onClick={() => setOpen(false)}>
+          Add camp
+        </NavLink>
+      </li>
     </>
   );
 
