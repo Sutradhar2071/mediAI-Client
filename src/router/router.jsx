@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import MainLayout from "../Layouts/MainLayout";
 import Home from "../Pages/Home/Home";
 import AvailableCamps from "../Pages/AvailableCamps/AvailableCamps";
+import Login from "../Components/Login";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -13,7 +14,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "available-camp",
-        element:<AvailableCamps />
+        element: <AvailableCamps />,
+      },
+      {
+        path: "join",
+        Component: Login,
       },
     ],
   },
