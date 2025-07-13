@@ -5,6 +5,7 @@ import AvailableCamps from "../Pages/AvailableCamps/AvailableCamps";
 import Login from "../Components/Login";
 import Register from "../Components/Register";
 import AddCamp from "../Pages/AddCamp";
+import NotFound from "../Pages/NotFound";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         path: "add-camp",
         element: <AddCamp></AddCamp>,
+      },
+      {
+        path: "*",
+        Component: NotFound,
       },
     ],
   },
