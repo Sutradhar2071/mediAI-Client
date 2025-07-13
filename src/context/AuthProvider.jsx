@@ -11,8 +11,6 @@ import {
   updateProfile,
 } from "firebase/auth";
 
-
-
 const googleProvider = new GoogleAuthProvider();
 
 const AuthProvider = ({ children }) => {
@@ -27,7 +25,8 @@ const AuthProvider = ({ children }) => {
   const updateUserProfile = (profileInfo) => {
     return updateProfile(auth.currentUser, profileInfo);
   };
-  const signIN = (email, password) => {
+
+  const logIn = (email, password) => {
     setLoading(true);
     return signInWithEmailAndPassword(auth, email, password);
   };
@@ -55,7 +54,7 @@ const AuthProvider = ({ children }) => {
 
   const authInfo = {
     createUser,
-    signIN,
+    logIn,
     signInWithGoogle,
     logOut,
     updateUserProfile,
@@ -63,7 +62,12 @@ const AuthProvider = ({ children }) => {
     loading,
   };
 
-  return <AuthContext value={authInfo}>{children}</AuthContext>;
+  // ✅ Use .Provider here!
+  return (
+    <AuthContext.Provider value={authInfo}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export default AuthProvider;

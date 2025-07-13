@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { ThemeChange } from "../../context/ThemeChange";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-// import { useAuth } from "../../hooks/useAuth"; // তোমার auth hook
 import Swal from "sweetalert2";
 import useAuth from "../../hooks/useAuth";
 
