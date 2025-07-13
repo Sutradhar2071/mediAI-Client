@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
+import Loader from "../Loader";
 
 const AvailableCamps = () => {
   const axiosSecure = useAxiosSecure();
@@ -14,7 +15,7 @@ const AvailableCamps = () => {
   });
 
   if (isLoading) {
-    return <div className="text-center py-20 font-semibold text-lg">Loading camps...</div>;
+    return <Loader></Loader>;
   }
 
   if (isError) {
