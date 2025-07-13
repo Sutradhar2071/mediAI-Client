@@ -1,11 +1,12 @@
-import React from 'react';
+import React from "react";
+import BannerSlider from "../../Components/banner/BannerSlider";
 
 const Home = () => {
-    return (
-        <div>
-            <h2 className="text-4xl">This is Home</h2>
-        </div>
-    );
+  return (
+    <div>
+      <BannerSlider></BannerSlider>
+    </div>
+  );
 };
 
 export default Home;

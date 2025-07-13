@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 import useAuth from "../hooks/useAuth";
 
 const Login = () => {
-  const { logIn, googleSignIn } = useAuth();
+  const { logIn, signInWithGoogle } = useAuth();
   const { register, handleSubmit } = useForm();
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,7 +20,7 @@ const Login = () => {
   };
 
   const handleGoogle = () => {
-    googleSignIn()
+    signInWithGoogle()
       .then(() => {
         Swal.fire("Success", "Signed in with Google", "success");
         navigate(from, { replace: true });
