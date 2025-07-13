@@ -4,14 +4,6 @@ import { ThemeChange } from "../../context/ThemeChange";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-/**
- * Navbar component (updated)
- * -------------------------------------------------------------
- * - Adds SVG logo before “MediAI” text.
- * - Hides brand text on extra‑small screens (mobile portrait).
- * - Fully responsive & accessible.
- */
-
 const Navbar = () => {
   const [open, setOpen] = useState(false);
 

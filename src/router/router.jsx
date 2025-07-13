@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import MainLayout from "../Layouts/MainLayout";
 import Home from "../Pages/Home/Home";
+import AvailableCamps from "../Pages/AvailableCamps/AvailableCamps";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -9,6 +10,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         Component: Home,
+      },
+      {
+        path: "available-camp",
+        element:<AvailableCamps />
       },
     ],
   },
