@@ -41,7 +41,7 @@ const Footer = () => {
               <path d="M7 14v.01" />
             </svg>
             {/* Hide text on very small screens */}
-            <span className="hidden sm:inline">MediAI</span>
+            <span>MediAI</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm opacity-80">
             Medical Camp Management System for effective scheduling, volunteer
