@@ -11,6 +11,7 @@ import {
   FaCalendarAlt,
   FaMoneyBill,
 } from "react-icons/fa";
+import FeedbackForm from "./participent/FeedbackForm";
 
 const CampDetails = () => {
   const { id } = useParams();
@@ -114,6 +115,12 @@ const CampDetails = () => {
           </button>
         </div>
       </div>
+
+      {camp._id && (
+        <div className="mt-10">
+          <FeedbackForm campId={camp._id} campName={camp.campName} />
+        </div>
+      )}
 
       {/* Modal */}
       {showModal && (

@@ -20,7 +20,11 @@ const Navbar = () => {
   const handleLogout = async () => {
     try {
       await logOut();
-      Swal.fire("Logged out!", "You have been successfully logged out.", "success");
+      Swal.fire(
+        "Logged out!",
+        "You have been successfully logged out.",
+        "success"
+      );
       navigate("/");
     } catch (err) {
       console.log(err);
@@ -30,18 +34,47 @@ const Navbar = () => {
   const navLinks = (
     <>
       <li>
-        <NavLink to="/" onClick={() => setOpen(false)}>
+        <NavLink
+          to="/"
+          onClick={() => setOpen(false)}
+          className={({ isActive }) =>
+            isActive ? "text-primary font-semibold" : ""
+          }
+        >
           Home
         </NavLink>
       </li>
       <li>
-        <NavLink to="/available-camp" onClick={() => setOpen(false)}>
+        <NavLink
+          to="/available-camp"
+          onClick={() => setOpen(false)}
+          className={({ isActive }) =>
+            isActive ? "text-primary font-semibold" : ""
+          }
+        >
           Available Camps
         </NavLink>
       </li>
       <li>
-        <NavLink to="/add-camp" onClick={() => setOpen(false)}>
-          Add camp
+        <NavLink
+          to="/add-camp"
+          onClick={() => setOpen(false)}
+          className={({ isActive }) =>
+            isActive ? "text-primary font-semibold" : ""
+          }
+        >
+          Add Camp
+        </NavLink>
+      </li>
+      <li>
+        <NavLink
+          to="/feedback"
+          onClick={() => setOpen(false)}
+          className={({ isActive }) =>
+            isActive ? "text-primary font-semibold" : ""
+          }
+        >
+          FeedBack
         </NavLink>
       </li>
     </>
@@ -105,7 +138,10 @@ const Navbar = () => {
             <div className="dropdown dropdown-end">
               <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
                 <div className="w-10 rounded-full border">
-                  <img src={user.photoURL || "/default-avatar.png"} alt="User" />
+                  <img
+                    src={user.photoURL || "/default-avatar.png"}
+                    alt="User"
+                  />
                 </div>
               </label>
               <ul
