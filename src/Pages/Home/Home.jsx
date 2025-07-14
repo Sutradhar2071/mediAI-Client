@@ -2,13 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import FeedbackList from "../participent/FeedbackList";
 import BannerSlider from "../../Components/banner/BannerSlider";
+import PopularCamps from "../participent/PopularCamps";
 
 const Home = () => {
   const axiosSecure = useAxiosSecure();
 
-  const { data: camps = [], isLoading, isError } = useQuery({
+  const {
+    data: camps = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["camps"],
-    queryFn: () => axiosSecure.get("/api/camps").then(res => res.data),
+    queryFn: () => axiosSecure.get("/api/camps").then((res) => res.data),
   });
 
   if (isLoading) return <div>Loading...</div>;
@@ -19,13 +24,14 @@ const Home = () => {
       <BannerSlider />
 
       <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {camps.map(camp => (
+        {camps.map((camp) => (
           <div key={camp._id} className="border rounded p-4 shadow">
             <h2 className="font-bold mb-2">{camp.campName}</h2>
             <FeedbackList campId={camp._id} />
           </div>
         ))}
       </div>
+      <PopularCamps></PopularCamps>
     </div>
   );
 };
