@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../hooks/useAxiosSecure";
+import useAuth from "../hooks/useAuth";
 import {
   FaMapMarkerAlt,
   FaUserMd,
@@ -13,12 +15,22 @@ import {
 const CampDetails = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecure();
+  const { user } = useAuth();
+
+  const [showModal, setShowModal] = useState(false);
+  const [formData, setFormData] = useState({
+    age: "",
+    phone: "",
+    gender: "",
+    emergencyContact: "",
+  });
 
   const {
     data: camp,
     isLoading,
     isError,
     error,
+    refetch,
   } = useQuery({
     queryKey: ["camp-details", id],
     queryFn: async () => {
@@ -27,99 +39,169 @@ const CampDetails = () => {
     },
   });
 
-  const handleJoinCamp = () => {
-    Swal.fire({
-      title: "🎉 Joined!",
-      text: "You have successfully joined this camp.",
-      icon: "success",
-      confirmButtonText: "Awesome!",
-    });
+  const handleRegister = async (e) => {
+    e.preventDefault();
 
-    // TODO: Send PUT/POST request to update participants count if needed
+    const participantData = {
+      campId: camp._id,
+      campName: camp.campName,
+      campFees: camp.campFees,
+      location: camp.location,
+      doctor: camp.healthcareProfessional,
+      participantName: user?.displayName || "N/A",
+      participantEmail: user?.email,
+      ...formData,
+    };
+
+    try {
+      await axiosSecure.post("/api/participants", participantData);
+      await axiosSecure.patch(`/api/camps/${camp._id}/increase-count`);
+      setShowModal(false);
+      Swal.fire("Success", "You’ve joined the camp!", "success");
+      refetch(); // Update participantCount
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", "Could not join camp", "error");
+    }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center min-h-[50vh]">
-        <span className="loading loading-bars loading-lg text-primary"></span>
-      </div>
-    );
-  }
+  const handleInputChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
-  if (isError) {
-    return (
-      <div className="text-center py-20 text-red-500 font-medium">
-        ❌ Error loading camp: {error.message}
-      </div>
-    );
-  }
+  if (isLoading) return <div className="text-center py-20">⏳ Loading...</div>;
+  if (isError)
+    return <div className="text-center text-red-500">❌ {error.message}</div>;
 
   return (
     <section className="max-w-6xl mx-auto px-4 py-10">
       <div className="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left - Image */}
+        {/* Image */}
         <div>
           <img
             src={camp.image}
             alt={camp.campName}
-            className="w-full h-full object-cover max-h-[500px] rounded-t-xl lg:rounded-l-xl lg:rounded-tr-none"
+            className="w-full object-cover max-h-[500px]"
           />
         </div>
 
-        {/* Right - Info */}
-        <div className="p-8 flex flex-col justify-between space-y-6">
-          <div>
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-5">
-              {camp.campName}
-            </h2>
-
-            <div className="space-y-3 text-base">
-              <p className="flex items-center gap-3">
-                <FaMoneyBill className="text-green-600 dark:text-green-400" />
-                <span className="font-semibold">Fees:</span> ৳{camp.campFees}
-              </p>
-
-              <p className="flex items-center gap-3">
-                <FaCalendarAlt className="text-yellow-500 dark:text-yellow-400" />
-                <span className="font-semibold">Date & Time:</span>{" "}
-                {new Date(camp.dateTime).toLocaleString()}
-              </p>
-
-              <p className="flex items-center gap-3">
-                <FaMapMarkerAlt className="text-red-600 dark:text-red-400" />
-                <span className="font-semibold">Location:</span> {camp.location}
-              </p>
-
-              <p className="flex items-center gap-3">
-                <FaUserMd className="text-blue-600 dark:text-blue-400" />
-                <span className="font-semibold">Doctor:</span>{" "}
-                {camp.healthcareProfessional}
-              </p>
-
-              <p className="flex items-center gap-3">
-                <FaUsers className="text-purple-700 dark:text-purple-400" />
-                <span className="font-semibold">Participants:</span>{" "}
-                {camp.participantCount}
-              </p>
-            </div>
-
-            <div className="mt-6">
-              <h4 className="text-lg font-semibold mb-2">📝 Description</h4>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                {camp.description}
-              </p>
-            </div>
-          </div>
+        {/* Info */}
+        <div className="p-8 space-y-4">
+          <h2 className="text-3xl font-bold text-primary">{camp.campName}</h2>
+          <p className="flex items-center gap-2">
+            <FaMoneyBill /> <b>Fees:</b> ৳{camp.campFees}
+          </p>
+          <p className="flex items-center gap-2">
+            <FaCalendarAlt /> <b>Date & Time:</b>{" "}
+            {new Date(camp.dateTime).toLocaleString()}
+          </p>
+          <p className="flex items-center gap-2">
+            <FaMapMarkerAlt /> <b>Location:</b> {camp.location}
+          </p>
+          <p className="flex items-center gap-2">
+            <FaUserMd /> <b>Doctor:</b> {camp.healthcareProfessional}
+          </p>
+          <p className="flex items-center gap-2">
+            <FaUsers /> <b>Participants:</b> {camp.participantCount}
+          </p>
+          <p className="text-sm">{camp.description}</p>
 
           <button
-            onClick={handleJoinCamp}
-            className="btn btn-primary w-full mt-6"
-            type="button"
+            onClick={() => setShowModal(true)}
+            className="btn btn-primary w-full"
           >
             ➕ Join Camp
           </button>
         </div>
       </div>
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-lg p-6 relative">
+            <h3 className="text-2xl font-bold mb-4">Register for Camp</h3>
+            <form onSubmit={handleRegister} className="space-y-4">
+              <input
+                value={camp.campName}
+                readOnly
+                className="input input-bordered w-full"
+              />
+              <input
+                value={`৳${camp.campFees}`}
+                readOnly
+                className="input input-bordered w-full"
+              />
+              <input
+                value={camp.location}
+                readOnly
+                className="input input-bordered w-full"
+              />
+              <input
+                value={camp.healthcareProfessional}
+                readOnly
+                className="input input-bordered w-full"
+              />
+              <input
+                value={user?.displayName}
+                readOnly
+                className="input input-bordered w-full"
+              />
+              <input
+                value={user?.email}
+                readOnly
+                className="input input-bordered w-full"
+              />
+              <input
+                type="number"
+                name="age"
+                placeholder="Your Age"
+                onChange={handleInputChange}
+                className="input input-bordered w-full"
+                required
+              />
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Phone Number"
+                onChange={handleInputChange}
+                className="input input-bordered w-full"
+                required
+              />
+              <select
+                name="gender"
+                onChange={handleInputChange}
+                className="select select-bordered w-full"
+                required
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              <input
+                type="text"
+                name="emergencyContact"
+                placeholder="Emergency Contact"
+                onChange={handleInputChange}
+                className="input input-bordered w-full"
+                required
+              />
+              <div className="flex justify-end gap-3 mt-4">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Submit
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
