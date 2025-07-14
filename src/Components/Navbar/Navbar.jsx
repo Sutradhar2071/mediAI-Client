@@ -66,17 +66,6 @@ const Navbar = () => {
           Add Camp
         </NavLink>
       </li>
-      <li>
-        <NavLink
-          to="/feedback"
-          onClick={() => setOpen(false)}
-          className={({ isActive }) =>
-            isActive ? "text-primary font-semibold" : ""
-          }
-        >
-          FeedBack
-        </NavLink>
-      </li>
     </>
   );
 
