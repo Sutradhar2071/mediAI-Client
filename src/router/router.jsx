@@ -12,6 +12,7 @@ import PrivateRoute from "../Pages/participent/route/PrivateRoute";
 import OrganizerRoute from "../Pages/organization/OrganizerRoute";
 import Unauthorized from "../Components/Unauthorized";
 import DashboardLayout from "../Layouts/DashboardLayout";
+import AllUsers from "../Pages/AllUsers";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -61,6 +62,14 @@ export const router = createBrowserRouter([
         path: "unauthorized",
         element: <Unauthorized></Unauthorized>,
       },
+      {
+        path: "all-users",
+        element: (
+          <OrganizerRoute>
+            <AllUsers></AllUsers>
+          </OrganizerRoute>
+        ),
+      },
     ],
   },
 
@@ -83,10 +92,10 @@ export const router = createBrowserRouter([
       },
 
       // // ORGANIZER ROUTES
-      // {
-      //   path: "add-camp",
-      //   element: <AddCamp />,
-      // },
+      {
+        path: "add-camp",
+        element: <AddCamp />,
+      },
       // {
       //   path: "my-camps",
       //   element: <MyOrganizedCamps />,
