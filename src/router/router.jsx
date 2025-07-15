@@ -8,6 +8,7 @@ import AddCamp from "../Pages/AddCamp";
 import NotFound from "../Pages/NotFound";
 import CampDetails from "../Pages/CampDetails";
 import FeedbackForm from "../Pages/participent/FeedbackForm";
+import PrivateRoute from "../Pages/participent/route/PrivateRoute";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -35,7 +36,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "/camp-details/:id",
-        element: <CampDetails></CampDetails>,
+        element: (
+          <PrivateRoute>
+            <CampDetails></CampDetails>
+          </PrivateRoute>
+        ),
       },
       {
         path: "feedback",

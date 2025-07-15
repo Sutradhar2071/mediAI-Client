@@ -6,7 +6,12 @@ import Loader from "../Loader";
 const AvailableCamps = () => {
   const axiosSecure = useAxiosSecure();
 
-  const { data: camps = [], isLoading, isError, error } = useQuery({
+  const {
+    data: camps = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ["available-camps"],
     queryFn: async () => {
       const res = await axiosSecure.get("/api/camps");
@@ -45,10 +50,22 @@ const AvailableCamps = () => {
             />
             <div className="p-4 space-y-2 text-gray-800 dark:text-gray-100">
               <h3 className="text-xl font-semibold">{camp.campName}</h3>
-              <p><span className="font-medium">📍 Location:</span> {camp.location}</p>
-              <p><span className="font-medium">👨‍⚕️ Doctor:</span> {camp.healthcareProfessional}</p>
-              <p><span className="font-medium">🕒 Date & Time:</span> {new Date(camp.dateTime).toLocaleString()}</p>
-              <p><span className="font-medium">👥 Participants:</span> {camp.participantCount}</p>
+              <p>
+                <span className="font-medium">📍 Location:</span>{" "}
+                {camp.location}
+              </p>
+              <p>
+                <span className="font-medium">👨‍⚕️ Doctor:</span>{" "}
+                {camp.healthcareProfessional}
+              </p>
+              <p>
+                <span className="font-medium">🕒 Date & Time:</span>{" "}
+                {new Date(camp.dateTime).toLocaleString()}
+              </p>
+              <p>
+                <span className="font-medium">👥 Participants:</span>{" "}
+                {camp.participantCount}
+              </p>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 {camp.description?.slice(0, 100)}...
               </p>
