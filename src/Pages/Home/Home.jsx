@@ -3,6 +3,7 @@ import useAxiosSecure from "../../hooks/useAxiosSecure";
 import FeedbackList from "../participent/FeedbackList";
 import BannerSlider from "../../Components/banner/BannerSlider";
 import PopularCamps from "../participent/PopularCamps";
+import WhyJoinSection from "../../Components/WhyJoinSection";
 
 const Home = () => {
   const axiosSecure = useAxiosSecure();
@@ -32,6 +33,7 @@ const Home = () => {
         ))}
       </div>
       <PopularCamps></PopularCamps>
+      <WhyJoinSection></WhyJoinSection>
     </div>
   );
 };
