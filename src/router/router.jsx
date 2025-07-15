@@ -9,6 +9,9 @@ import NotFound from "../Pages/NotFound";
 import CampDetails from "../Pages/CampDetails";
 import FeedbackForm from "../Pages/participent/FeedbackForm";
 import PrivateRoute from "../Pages/participent/route/PrivateRoute";
+import OrganizerRoute from "../Pages/organization/OrganizerRoute";
+import Unauthorized from "../Components/Unauthorized";
+import DashboardLayout from "../Layouts/DashboardLayout";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -32,7 +35,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "add-camp",
-        element: <AddCamp></AddCamp>,
+        element: (
+          <OrganizerRoute>
+            <AddCamp></AddCamp>
+          </OrganizerRoute>
+        ),
       },
       {
         path: "/camp-details/:id",
@@ -50,6 +57,44 @@ export const router = createBrowserRouter([
         path: "*",
         Component: NotFound,
       },
+      {
+        path: "unauthorized",
+        element: <Unauthorized></Unauthorized>,
+      },
+    ],
+  },
+
+  {
+    path: "/dashboard",
+    element: (
+      <PrivateRoute>
+        <DashboardLayout />
+      </PrivateRoute>
+    ),
+    children: [
+      // PARTICIPANT ROUTES
+      // {
+      //   path: "registered-camps",
+      //   element: <RegisteredCamps />,
+      // },
+      {
+        path: "feedback",
+        element: <FeedbackForm />, // or a list of camps to give feedback
+      },
+
+      // // ORGANIZER ROUTES
+      // {
+      //   path: "add-camp",
+      //   element: <AddCamp />,
+      // },
+      // {
+      //   path: "my-camps",
+      //   element: <MyOrganizedCamps />,
+      // },
+      // {
+      //   path: "manage-registrations",
+      //   element: <ManageRegistrations />,
+      // },
     ],
   },
 ]);
