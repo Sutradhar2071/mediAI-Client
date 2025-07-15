@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { updateProfile } from "firebase/auth";
 import useAuth from "../hooks/useAuth";
+import saveUserToDB from "../utils/saveUserToDB";
 
 const Register = () => {
   const { createUser, signInWithGoogle } = useAuth();
@@ -16,6 +17,7 @@ const Register = () => {
           displayName: data.name,
           photoURL: data.photo,
         }).then(() => {
+          saveUserToDB(result.user);
           Swal.fire("Success", "Account created successfully", "success");
           reset();
           navigate("/");
@@ -26,7 +28,8 @@ const Register = () => {
 
   const handleGoogle = () => {
     signInWithGoogle()
-      .then(() => {
+      .then((result) => {
+        saveUserToDB(result.user);
         Swal.fire("Success", "Signed in with Google", "success");
         navigate("/");
       })

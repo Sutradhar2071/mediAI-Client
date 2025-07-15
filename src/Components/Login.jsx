@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import useAuth from "../hooks/useAuth";
+import saveUserToDB from "../utils/saveUserToDB";
 
 const Login = () => {
   const { logIn, signInWithGoogle } = useAuth();
@@ -21,7 +22,8 @@ const Login = () => {
 
   const handleGoogle = () => {
     signInWithGoogle()
-      .then(() => {
+      .then((result) => {
+        saveUserToDB(result.user)
         Swal.fire("Success", "Signed in with Google", "success");
         navigate(from, { replace: true });
       })
