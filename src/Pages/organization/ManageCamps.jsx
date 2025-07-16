@@ -1,0 +1,104 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
+import useAuth from "../../hooks/useAuth";
+import Loader from "../Loader";
+// import Loader from "../../Components/Loader";
+
+const ManageCamps = () => {
+  const axiosSecure = useAxiosSecure();
+  const { user } = useAuth();
+
+  const {
+    data: camps = [],
+    isLoading,
+    refetch,
+  } = useQuery({
+    queryKey: ["my-camps", user?.email],
+    enabled: !!user?.email,
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/api/camps/organizer/${user.email}`);
+      return res.data;
+    },
+  });
+
+  const handleDelete = async (id) => {
+    const confirm = await Swal.fire({
+      title: "Are you sure?",
+      text: "This camp will be permanently deleted!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!",
+    });
+
+    if (confirm.isConfirmed) {
+      try {
+        const res = await axiosSecure.delete(`/api/camps/${id}`);
+        if (res.data.deletedCount > 0) {
+          Swal.fire("Deleted!", "Camp has been deleted.", "success");
+          refetch();
+        }
+      } catch (err) {
+        console.error(err);
+        Swal.fire("Error", "Failed to delete camp", "error");
+      }
+    }
+  };
+
+  if (isLoading) return <Loader />;
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-10">
+      <h2 className="text-3xl font-bold text-center mb-6">
+        📋 Manage Your Camps
+      </h2>
+
+      {camps.length === 0 ? (
+        <p className="text-center text-gray-500">No camps created yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="table w-full table-zebra">
+            <thead>
+              <tr className="bg-gray-100">
+                <th>#</th>
+                <th>Camp Name</th>
+                <th>Date & Time</th>
+                <th>Location</th>
+                <th>Doctor</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {camps.map((camp, index) => (
+                <tr key={camp._id}>
+                  <td>{index + 1}</td>
+                  <td>{camp.campName}</td>
+                  <td>{new Date(camp.dateTime).toLocaleString()}</td>
+                  <td>{camp.location}</td>
+                  <td>{camp.healthcareProfessional}</td>
+                  <td className="space-x-2">
+                    <Link
+                      to={`/dashboard/update-camp/${camp._id}`}
+                      className="btn btn-sm btn-warning"
+                    >
+                      Update
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(camp._id)}
+                      className="btn btn-sm btn-error"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ManageCamps;

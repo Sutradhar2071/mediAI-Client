@@ -104,6 +104,17 @@ const Sidebar = ({ setIsOpen }) => {
                 👤 Organizer Profile
               </NavLink>
             </li>
+            <li>
+              <NavLink
+                to="/dashboard/manage-camps"
+                onClick={handleClose}
+                className={({ isActive }) =>
+                  isActive ? activeClass : normalClass
+                }
+              >
+                👤 manage
+              </NavLink>
+            </li>
           </>
         )}
       </ul>

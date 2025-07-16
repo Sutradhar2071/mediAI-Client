@@ -14,6 +14,7 @@ import Unauthorized from "../Components/Unauthorized";
 import DashboardLayout from "../Layouts/DashboardLayout";
 import AllUsers from "../Pages/AllUsers";
 import OrganizerProfile from "../Pages/organization/OrganizerProfile";
+import ManageCamps from "../Pages/organization/ManageCamps";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -100,6 +101,10 @@ export const router = createBrowserRouter([
       {
         path: "organizer-profile",
         element: <OrganizerProfile></OrganizerProfile>,
+      },
+      {
+        path: "manage-camps",
+        element: <ManageCamps></ManageCamps>
       },
       // {
       //   path: "my-camps",
