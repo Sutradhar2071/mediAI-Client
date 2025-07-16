@@ -17,6 +17,7 @@ import OrganizerProfile from "../Pages/organization/OrganizerProfile";
 import ManageCamps from "../Pages/organization/ManageCamps";
 import UpdateCamp from "../Pages/organization/UpdateCamp";
 import ManageRegisteredCamps from "../Pages/organization/ManageRegisteredCamps";
+import Analytics from "../Pages/participent/Analytics";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -90,6 +91,10 @@ export const router = createBrowserRouter([
       //   path: "registered-camps",
       //   element: <RegisteredCamps />,
       // },
+      {
+        path: "registered-camps",
+        element: <Analytics></Analytics>,
+      },
       {
         path: "feedback",
         element: <FeedbackForm />, // or a list of camps to give feedback
