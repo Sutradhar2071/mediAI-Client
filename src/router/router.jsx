@@ -111,6 +111,10 @@ export const router = createBrowserRouter([
         path: "update-camp/:campId",
         element: <UpdateCamp></UpdateCamp>,
       },
+      {
+        path: 'all-users',
+        element: <AllUsers></AllUsers>
+      }
       // {
       //   path: "my-camps",
       //   element: <MyOrganizedCamps />,

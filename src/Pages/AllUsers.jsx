@@ -1,10 +1,10 @@
+// src/components/AllUsers.jsx
+
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../hooks/useAxiosSecure";
 import Loader from "./Loader";
+// import ToggleRoleButton from "./organization/ToggleRoleButton";
 import MakeOrganizerButton from "./organization/MakeOrganizerButton";
-// import useAxiosSecure from "../../hooks/useAxiosSecure";
-// import Loader from "../../Components/Loader";
-// import MakeOrganizerButton from "../../Components/dashboard/MakeOrganizerButton";
 
 const AllUsers = () => {
   const axiosSecure = useAxiosSecure();
@@ -46,9 +46,11 @@ const AllUsers = () => {
                 <td>{user.email}</td>
                 <td className="capitalize">{user.role}</td>
                 <td>
-                  {user.role !== "organizer" && (
-                    <MakeOrganizerButton email={user.email} refetch={refetch} />
-                  )}
+                  <MakeOrganizerButton
+                    email={user.email}
+                    currentRole={user.role}
+                    refetch={refetch}
+                  />
                 </td>
               </tr>
             ))}

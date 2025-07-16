@@ -55,28 +55,6 @@ const Navbar = () => {
           Available Camps
         </NavLink>
       </li>
-      <li>
-        <NavLink
-          to="/add-camp"
-          onClick={() => setOpen(false)}
-          className={({ isActive }) =>
-            isActive ? "text-primary font-semibold" : ""
-          }
-        >
-          Add Camp
-        </NavLink>
-      </li>
-      <li>
-        <NavLink
-          to="/all-users"
-          onClick={() => setOpen(false)}
-          className={({ isActive }) =>
-            isActive ? "text-primary font-semibold" : ""
-          }
-        >
-          All user
-        </NavLink>
-      </li>
     </>
   );
 
