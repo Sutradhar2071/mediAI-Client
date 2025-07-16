@@ -24,9 +24,7 @@ const Sidebar = ({ setIsOpen }) => {
           <NavLink
             to="/"
             onClick={handleClose}
-            className={({ isActive }) =>
-              isActive ? activeClass : normalClass
-            }
+            className={({ isActive }) => (isActive ? activeClass : normalClass)}
             end
           >
             🏠 Home
@@ -93,6 +91,17 @@ const Sidebar = ({ setIsOpen }) => {
                 }
               >
                 🛠️ Manage Registrations
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/dashboard/organizer-profile"
+                onClick={handleClose}
+                className={({ isActive }) =>
+                  isActive ? activeClass : normalClass
+                }
+              >
+                👤 Organizer Profile
               </NavLink>
             </li>
           </>

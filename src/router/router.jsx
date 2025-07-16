@@ -13,6 +13,7 @@ import OrganizerRoute from "../Pages/organization/OrganizerRoute";
 import Unauthorized from "../Components/Unauthorized";
 import DashboardLayout from "../Layouts/DashboardLayout";
 import AllUsers from "../Pages/AllUsers";
+import OrganizerProfile from "../Pages/organization/OrganizerProfile";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -95,6 +96,10 @@ export const router = createBrowserRouter([
       {
         path: "add-camp",
         element: <AddCamp />,
+      },
+      {
+        path: "organizer-profile",
+        element: <OrganizerProfile></OrganizerProfile>,
       },
       // {
       //   path: "my-camps",
