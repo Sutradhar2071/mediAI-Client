@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import useRole from "../hooks/useRole";
+import { FaUsersCog } from "react-icons/fa";
 
 const Sidebar = ({ setIsOpen }) => {
   const [role, loading] = useRole();
@@ -112,7 +113,8 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                👤 manage
+                 <FaUsersCog className="inline-block mr-2 text-lg" />
+                 Manage User 
               </NavLink>
             </li>
           </>

@@ -15,6 +15,7 @@ import DashboardLayout from "../Layouts/DashboardLayout";
 import AllUsers from "../Pages/AllUsers";
 import OrganizerProfile from "../Pages/organization/OrganizerProfile";
 import ManageCamps from "../Pages/organization/ManageCamps";
+import UpdateCamp from "../Pages/organization/UpdateCamp";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -104,7 +105,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "manage-camps",
-        element: <ManageCamps></ManageCamps>
+        element: <ManageCamps></ManageCamps>,
+      },
+      {
+        path: "update-camp/:campId",
+        element: <UpdateCamp></UpdateCamp>,
       },
       // {
       //   path: "my-camps",

@@ -4,7 +4,6 @@ import Swal from "sweetalert2";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
 import Loader from "../Loader";
-// import Loader from "../../Components/Loader";
 
 const ManageCamps = () => {
   const axiosSecure = useAxiosSecure();
@@ -23,26 +22,32 @@ const ManageCamps = () => {
     },
   });
 
-  const handleDelete = async (id) => {
-    const confirm = await Swal.fire({
+  const handleDelete = async (campId) => {
+    const result = await Swal.fire({
       title: "Are you sure?",
-      text: "This camp will be permanently deleted!",
+      text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
       confirmButtonText: "Yes, delete it!",
+      cancelButtonText: "Cancel",
     });
 
-    if (confirm.isConfirmed) {
+    if (result.isConfirmed) {
       try {
-        const res = await axiosSecure.delete(`/api/camps/${id}`);
-        if (res.data.deletedCount > 0) {
-          Swal.fire("Deleted!", "Camp has been deleted.", "success");
+        const res = await axiosSecure.delete(`/api/camps/${campId}`);
+        if (res.data.message === "Camp deleted successfully") {
+          Swal.fire("Deleted!", "Camp deleted successfully.", "success");
+
           refetch();
         }
-      } catch (err) {
-        console.error(err);
+      } catch (error) {
+        console.error("Delete failed:", error);
         Swal.fire("Error", "Failed to delete camp", "error");
       }
+    } else {
+      Swal.fire("Cancelled", "Your camp is safe :)", "info");
     }
   };
 
