@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import useRole from "../hooks/useRole";
-import { FaUsersCog } from "react-icons/fa";
+import { FaUser, FaUsersCog } from "react-icons/fa";
 
 const Sidebar = ({ setIsOpen }) => {
   const [role, loading] = useRole();
@@ -69,7 +69,8 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                ➕ All User
+                <FaUser className="inline mr-2" />
+                All User
               </NavLink>
             </li>
             <li>

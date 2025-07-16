@@ -16,6 +16,7 @@ import AllUsers from "../Pages/AllUsers";
 import OrganizerProfile from "../Pages/organization/OrganizerProfile";
 import ManageCamps from "../Pages/organization/ManageCamps";
 import UpdateCamp from "../Pages/organization/UpdateCamp";
+import ManageRegisteredCamps from "../Pages/organization/ManageRegisteredCamps";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -97,7 +98,11 @@ export const router = createBrowserRouter([
       // // ORGANIZER ROUTES
       {
         path: "add-camp",
-        element: <AddCamp />,
+        element: (
+          <OrganizerRoute>
+            <AddCamp />
+          </OrganizerRoute>
+        ),
       },
       {
         path: "organizer-profile",
@@ -109,20 +114,28 @@ export const router = createBrowserRouter([
       },
       {
         path: "update-camp/:campId",
-        element: <UpdateCamp></UpdateCamp>,
+        element: (
+          <OrganizerRoute>
+            <UpdateCamp></UpdateCamp>
+          </OrganizerRoute>
+        ),
       },
       {
-        path: 'all-users',
-        element: <AllUsers></AllUsers>
-      }
+        path: "all-users",
+        element: (
+          <OrganizerRoute>
+            <AllUsers></AllUsers>
+          </OrganizerRoute>
+        ),
+      },
       // {
       //   path: "my-camps",
       //   element: <MyOrganizedCamps />,
       // },
-      // {
-      //   path: "manage-registrations",
-      //   element: <ManageRegistrations />,
-      // },
+      {
+        path: "manage-registrations",
+        element: <ManageRegisteredCamps />,
+      },
     ],
   },
 ]);

@@ -2,9 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Loader from "../Loader";
+import { useState } from "react";
 
 const AvailableCamps = () => {
   const axiosSecure = useAxiosSecure();
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const [gridCols, setGridCols] = useState(3); // 3 or 2 column layout
 
   const {
     data: camps = [],
@@ -19,26 +24,74 @@ const AvailableCamps = () => {
     },
   });
 
-  if (isLoading) {
-    return <Loader />;
-  }
+  if (isLoading) return <Loader />;
 
-  if (isError) {
+  if (isError)
     return (
       <div className="text-center py-20 text-red-500 font-semibold">
         Error: {error.message}
       </div>
     );
-  }
+
+  // ✅ Filter based on search term
+  const filteredCamps = camps
+    .filter((camp) =>
+      [camp.campName, camp.location, camp.healthcareProfessional]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (sortBy === "most-registered")
+        return b.participantCount - a.participantCount;
+      if (sortBy === "fees") return a.campFees - b.campFees;
+      if (sortBy === "alphabetical")
+        return a.campName.localeCompare(b.campName);
+      return 0;
+    });
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      <h2 className="text-3xl font-bold mb-8 text-center text-gray-900 dark:text-white">
+      <h2 className="text-3xl font-bold mb-6 text-center  text-black">
         🩺 Available Medical Camps
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {camps.map((camp) => (
+      {/* 🔍 Search and Sort Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+        <input
+          type="text"
+          placeholder="Search by name, doctor, location..."
+          className="input input-bordered w-full sm:w-1/2"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+
+        <div className="flex gap-2">
+          <select
+            className="select select-bordered"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="">Sort By</option>
+            <option value="most-registered">Most Registered</option>
+            <option value="fees">Camp Fees</option>
+            <option value="alphabetical">A-Z Camp Name</option>
+          </select>
+
+          <button
+            onClick={() => setGridCols(gridCols === 3 ? 2 : 3)}
+            className="btn btn-outline"
+          >
+            {gridCols === 3 ? "🔳 2-Column" : "🔲 3-Column"}
+          </button>
+        </div>
+      </div>
+
+      {/* 🧱 Camp Cards */}
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${gridCols} gap-6`}
+      >
+        {filteredCamps.map((camp) => (
           <div
             key={camp._id}
             className="bg-white dark:bg-gray-800 shadow-lg rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-xl transition duration-300"
@@ -80,6 +133,12 @@ const AvailableCamps = () => {
           </div>
         ))}
       </div>
+
+      {filteredCamps.length === 0 && (
+        <p className="text-center text-gray-500 mt-10">
+          No camps matched your search or sort criteria.
+        </p>
+      )}
     </div>
   );
 };
