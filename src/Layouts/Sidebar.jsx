@@ -42,7 +42,18 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                📋 Registered Camps
+                📋 Analytics
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/dashboard/participant-profile"
+                onClick={handleClose}
+                className={({ isActive }) =>
+                  isActive ? activeClass : normalClass
+                }
+              >
+                📋 Participant Profile
               </NavLink>
             </li>
             <li>
