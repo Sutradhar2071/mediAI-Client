@@ -58,6 +58,17 @@ const Sidebar = ({ setIsOpen }) => {
             </li>
             <li>
               <NavLink
+                to="/dashboard/register"
+                onClick={handleClose}
+                className={({ isActive }) =>
+                  isActive ? activeClass : normalClass
+                }
+              >
+                📋 Participant register
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
                 to="/dashboard/feedback"
                 onClick={handleClose}
                 className={({ isActive }) =>
@@ -137,7 +148,7 @@ const Sidebar = ({ setIsOpen }) => {
                 }
               >
                 <FaUsersCog className="inline-block mr-2 text-lg" />
-                Manage User
+                Manage Camp
               </NavLink>
             </li>
           </>

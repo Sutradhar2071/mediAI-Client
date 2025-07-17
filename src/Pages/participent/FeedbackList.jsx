@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Loader from "../Loader";
 import { FaStar } from "react-icons/fa";
+import { useState } from "react";
 
 const FeedbackList = ({ campId }) => {
   const axiosSecure = useAxiosSecure();
+  const [showAll, setShowAll] = useState(false);
 
   const {
     data: feedbacks = [],
@@ -17,7 +19,10 @@ const FeedbackList = ({ campId }) => {
   });
 
   if (isLoading) return <Loader />;
-  if (isError) return <p className="text-red-600 font-semibold">Error loading feedbacks.</p>;
+  if (isError)
+    return <p className="text-red-600 font-semibold">Error loading feedbacks.</p>;
+
+  const visibleFeedbacks = showAll ? feedbacks : feedbacks.slice(0, 2);
 
   return (
     <div className="max-w-3xl mx-auto mt-6 p-4">
@@ -27,7 +32,7 @@ const FeedbackList = ({ campId }) => {
         <p className="text-gray-500 italic">No feedback yet.</p>
       )}
 
-      {feedbacks.map((fb) => (
+      {visibleFeedbacks.map((fb) => (
         <div
           key={fb._id}
           className="border border-gray-300 rounded-md p-4 mb-4 shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -58,6 +63,18 @@ const FeedbackList = ({ campId }) => {
           </p>
         </div>
       ))}
+
+      {/* Show More / Less Button */}
+      {feedbacks.length > 2 && (
+        <div className="text-center mt-4">
+          <button
+            onClick={() => setShowAll(!showAll)}
+            className="text-blue-600 hover:underline font-semibold"
+          >
+            {showAll ? "Show Less" : "Show All"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
