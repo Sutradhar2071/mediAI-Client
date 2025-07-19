@@ -39,7 +39,7 @@ const UpdateCamp = () => {
 
       if (res.data.modifiedCount > 0) {
         Swal.fire("Success", "Camp updated successfully", "success");
-        navigate("/dashboard/my-camps"); 
+        navigate("/dashboard/manage-camps"); 
       } else {
         Swal.fire("Info", "No changes made", "info");
       }

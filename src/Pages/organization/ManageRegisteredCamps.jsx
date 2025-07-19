@@ -1,154 +1,220 @@
-// import { useQuery } from "@tanstack/react-query";
-// import axios from "axios";
-// import Swal from "sweetalert2";
-
-// const fetchRegistrations = async () => {
-//   const res = await axios.get("/api/registrations");
-//   return res.data;
-// };
-
-// const ManageRegisteredCamps = () => {
-//   const {
-//     data: registrations = [],
-//     isLoading,
-//     refetch,
-//     isError,
-//     error,
-//   } = useQuery({
-//     queryKey: ["registrations"],
-//     queryFn: fetchRegistrations,
-//   });
-
-//   // ✅ Confirmation Status Update
-//   const handleConfirm = async (id) => {
-//     try {
-//       const res = await axios.patch(`/api/registrations/confirm/${id}`, {
-//         status: "Confirmed",
-//       });
-//       if (res.data.success) {
-//         Swal.fire("Confirmed!", "Registration confirmed successfully.", "success");
-//         refetch();
-//       }
-//     } catch (error) {
-//       Swal.fire("Error", "Failed to confirm registration.", "error");
-//     }
-//   };
-
-//   // ✅ Cancel Registration
-//   const handleCancel = (id, paymentStatus, confirmStatus) => {
-//     if (paymentStatus === "Paid" && confirmStatus === "Confirmed") return;
-
-//     Swal.fire({
-//       title: "Are you sure?",
-//       text: "Do you want to cancel this registration?",
-//       icon: "warning",
-//       showCancelButton: true,
-//       confirmButtonText: "Yes, cancel it!",
-//       cancelButtonText: "No, keep it",
-//     }).then(async (result) => {
-//       if (result.isConfirmed) {
-//         try {
-//           const res = await axios.delete(`/api/registrations/${id}`);
-//           if (res.data.success) {
-//             Swal.fire("Cancelled!", "Registration cancelled successfully.", "success");
-//             refetch();
-//           }
-//         } catch (error) {
-//           Swal.fire("Error", "Failed to cancel registration.", "error");
-//         }
-//       }
-//     });
-//   };
-
-//   // ✅ Loading & Error State
-//   if (isLoading) return <div className="text-center py-10">Loading...</div>;
-//   if (isError) return <div className="text-center text-red-600">Error: {error.message}</div>;
-
-//   return (
-//     <div className="overflow-x-auto max-w-7xl mx-auto p-4">
-//       <h2 className="text-2xl font-bold mb-4">Manage Registered Camps</h2>
-//       <table className="table-auto w-full border border-gray-300">
-//         <thead>
-//           <tr className="bg-gray-100">
-//             <th className="border px-4 py-2">Camp Name</th>
-//             <th className="border px-4 py-2">Camp Fees</th>
-//             <th className="border px-4 py-2">Participant Name</th>
-//             <th className="border px-4 py-2">Payment Status</th>
-//             <th className="border px-4 py-2">Confirmation Status</th>
-//             <th className="border px-4 py-2">Cancel Registration</th>
-//           </tr>
-//         </thead>
-//         <tbody>
-//           {registrations.length === 0 ? (
-//             <tr>
-//               <td colSpan="6" className="text-center py-4">
-//                 No registrations found.
-//               </td>
-//             </tr>
-//           ) : (
-//             registrations.map((reg) => (
-//               <tr key={reg._id} className="text-center">
-//                 <td className="border px-4 py-2">{reg.campName}</td>
-//                 <td className="border px-4 py-2">{reg.campFees} ৳</td>
-//                 <td className="border px-4 py-2">{reg.participantName}</td>
-//                 <td className="border px-4 py-2">
-//                   {reg.paymentStatus === "Paid" ? (
-//                     <span className="text-green-600 font-semibold">Paid</span>
-//                   ) : (
-//                     <span className="text-red-600 font-semibold">Unpaid</span>
-//                   )}
-//                 </td>
-//                 <td className="border px-4 py-2">
-//                   {reg.confirmationStatus === "Pending" ? (
-//                     <button
-//                       className="btn btn-sm btn-warning"
-//                       onClick={() => handleConfirm(reg._id)}
-//                     >
-//                       Pending
-//                     </button>
-//                   ) : (
-//                     <span className="text-green-600 font-semibold">Confirmed</span>
-//                   )}
-//                 </td>
-//                 <td className="border px-4 py-2">
-//                   <button
-//                     className="btn btn-sm btn-error"
-//                     onClick={() =>
-//                       handleCancel(reg._id, reg.paymentStatus, reg.confirmationStatus)
-//                     }
-//                     disabled={
-//                       reg.paymentStatus === "Paid" && reg.confirmationStatus === "Confirmed"
-//                     }
-//                     title={
-//                       reg.paymentStatus === "Paid" && reg.confirmationStatus === "Confirmed"
-//                         ? "Cannot cancel after payment confirmed"
-//                         : ""
-//                     }
-//                   >
-//                     Cancel
-//                   </button>
-//                 </td>
-//               </tr>
-//             ))
-//           )}
-//         </tbody>
-//       </table>
-//     </div>
-//   );
-// };
-
-// export default ManageRegisteredCamps;
-
-
-
-import React from 'react';
+import { useQuery } from "@tanstack/react-query";
+import { Table, Button, Input, Select, message, Spin } from "antd";
+import { useState, useEffect } from "react";
+import Swal from "sweetalert2";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
+import useAuth from "../../hooks/useAuth";
 
 const ManageRegisteredCamps = () => {
-    return (
-        <div>
-            this is registered
-        </div>
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const axiosSecure = useAxiosSecure();
+  const { user } = useAuth();
+
+  // Fetch all registered camps for organizer
+  const { 
+    data: allRegisteredCamps = [], 
+    isLoading, 
+    isError, 
+    error,
+    refetch 
+  } = useQuery({
+    queryKey: ["allRegisteredCamps", user?.email],
+    enabled: !!user?.email,
+    queryFn: async () => {
+      try {
+        const res = await axiosSecure.get(`/api/participants/organizer/${user?.email}`);
+        return Array.isArray(res.data) ? res.data : [];
+      } catch (err) {
+        console.error("Error fetching registered camps:", err);
+        throw new Error("Failed to fetch registered camps");
+      }
+    },
+    refetchOnWindowFocus: true,
+  });
+
+  // Auto-refresh every 30 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [refetch]);
+
+  // Filter and search functionality
+  const filteredData = allRegisteredCamps
+    .filter(camp => 
+      camp?.campName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      camp?.participantName?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .filter(camp => 
+      filterStatus === "all" || 
+      (filterStatus === "paid" && camp?.paymentStatus === "paid") ||
+      (filterStatus === "unpaid" && camp?.paymentStatus !== "paid")
     );
+
+  // Handle confirmation status change
+  const handleConfirmation = (id, currentStatus) => {
+    const newStatus = currentStatus === "confirmed" ? "pending" : "confirmed";
+    axiosSecure.patch(`api/participants/${id}/confirmation`, { 
+      confirmationStatus: newStatus 
+    })
+    .then(() => {
+      message.success(`Confirmation status updated to ${newStatus}`);
+      refetch();
+    })
+    .catch(err => {
+      console.error("Confirmation update error:", err);
+      message.error("Failed to update confirmation status");
+    });
+  };
+
+  // Handle cancellation by organizer
+  const handleCancel = (id, paymentStatus) => {
+    if (paymentStatus === "paid") {
+      message.warning("Cannot cancel paid registrations");
+      return;
+    }
+
+    Swal.fire({
+      title: "Are you sure?",
+      text: "This will cancel the participant's registration!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, cancel it!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        axiosSecure.delete(`api/participants/${id}`)
+          .then(() => {
+            Swal.fire("Cancelled!", "The registration has been cancelled.", "success");
+            refetch();
+          })
+          .catch(err => {
+            console.error("Cancellation error:", err);
+            message.error("Failed to cancel registration");
+          });
+      }
+    });
+  };
+
+  // Table columns
+  const columns = [
+    {
+      title: "Camp Name",
+      dataIndex: "campName",
+      key: "campName",
+      sorter: (a, b) => a.campName.localeCompare(b.campName)
+    },
+    {
+      title: "Participant",
+      dataIndex: "participantName",
+      key: "participantName",
+    },
+    {
+      title: "Email",
+      dataIndex: "participantEmail",
+      key: "participantEmail",
+    },
+    {
+      title: "Fees",
+      dataIndex: "campFees",
+      key: "campFees",
+      render: (fees) => `$${fees}`
+    },
+    {
+      title: "Payment Status",
+      dataIndex: "paymentStatus",
+      key: "paymentStatus",
+      render: (status) => (
+        <span className={status === "paid" ? "text-green-500" : "text-red-500"}>
+          {status || "unpaid"}
+        </span>
+      )
+    },
+    {
+      title: "Confirmation",
+      dataIndex: "confirmationStatus",
+      key: "confirmationStatus",
+      render: (status, record) => (
+        <Button 
+          type={status === "confirmed" ? "primary" : "default"} 
+          onClick={() => handleConfirmation(record._id, status)}
+        >
+          {status === "confirmed" ? "Confirmed" : "Pending"}
+        </Button>
+      )
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (_, record) => (
+        <Button 
+          danger 
+          disabled={record.paymentStatus === "paid" && record.confirmationStatus === "confirmed"}
+          onClick={() => handleCancel(record._id, record.paymentStatus)}
+        >
+          Cancel
+        </Button>
+      )
+    }
+  ];
+
+  if (isLoading) {
+    return <div className="flex justify-center mt-8"><Spin size="large" /></div>;
+  }
+
+  if (isError) {
+    return <div className="text-red-500 p-4">Error: {error.message}</div>;
+  }
+
+  return (
+    <div className="p-4">
+      <h2 className="text-2xl font-bold mb-4">Manage Registered Camps</h2>
+      
+      <div className="flex flex-col md:flex-row gap-4 mb-4">
+        <Input
+          placeholder="Search by camp or participant name"
+          allowClear
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full md:w-1/2"
+        />
+        
+        <Select
+          defaultValue="all"
+          onChange={(value) => setFilterStatus(value)}
+          className="w-full md:w-1/4"
+          options={[
+            { value: "all", label: "All Status" },
+            { value: "paid", label: "Paid Only" },
+            { value: "unpaid", label: "Unpaid Only" }
+          ]}
+        />
+      </div>
+
+      <Button 
+        type="primary" 
+        onClick={refetch}
+        className="mb-4"
+      >
+        Refresh List
+      </Button>
+
+      <Table 
+        columns={columns} 
+        dataSource={filteredData} 
+        rowKey="_id"
+        pagination={{
+          current: currentPage,
+          pageSize: 10,
+          onChange: (page) => setCurrentPage(page),
+          showSizeChanger: false
+        }}
+      />
+    </div>
+  );
 };
 
 export default ManageRegisteredCamps;
