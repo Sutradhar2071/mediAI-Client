@@ -21,6 +21,7 @@ import Analytics from "../Pages/participent/Analytics";
 import ParticipantProfile from "../Pages/participent/ParticipantProfile";
 import RegisteredCamps from "../Pages/participent/RegisteredCamps";
 import Payment from "../Components/payment/Payment";
+import PaymentHistory from "../Pages/participent/PaymentHistory";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -131,6 +132,10 @@ export const router = createBrowserRouter([
       {
         path: "manage-camps",
         element: <ManageCamps></ManageCamps>,
+      },
+      {
+        path: "payment-history",
+        element: <PaymentHistory></PaymentHistory>,
       },
       {
         path: "update-camp/:campId",

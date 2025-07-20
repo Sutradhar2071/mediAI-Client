@@ -78,6 +78,17 @@ const Sidebar = ({ setIsOpen }) => {
                 📝 Give Feedback
               </NavLink>
             </li>
+            <li>
+              <NavLink
+                to="/dashboard/payment-history"
+                onClick={handleClose}
+                className={({ isActive }) =>
+                  isActive ? activeClass : normalClass
+                }
+              >
+                📝 Give history
+              </NavLink>
+            </li>
           </>
         )}
 
