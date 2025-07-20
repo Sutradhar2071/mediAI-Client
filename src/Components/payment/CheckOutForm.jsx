@@ -17,7 +17,7 @@ const CheckOutForm = () => {
     const [error, setError] = useState('');
     const [processing, setProcessing] = useState(false);
 
-    // Fetch participant registration details for payment amount
+    // Fetch participant registration details
     const { data: regData, isLoading } = useQuery({
         queryKey: ['participantRegistration', id],
         queryFn: async () => {
@@ -31,10 +31,12 @@ const CheckOutForm = () => {
     if (!regData) return <div className="text-red-500 text-center p-6">Registration not found or unauthorized.</div>;
 
     const amount = regData.campFees ?? 0;
+    const alreadyPaid = !!regData?.transactionId;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+
         if (!stripe || !elements) {
             setError('Stripe is not ready. Please try again later.');
             return;
@@ -66,7 +68,7 @@ const CheckOutForm = () => {
                 return;
             }
 
-            // Send price in dollars (not cents) as per server expectation
+            // Create payment intent on server
             const { data } = await axiosSecure.post('/api/create-payment-intent', { price: amount });
             const { clientSecret } = data;
 
@@ -84,8 +86,19 @@ const CheckOutForm = () => {
             if (confirmResult.paymentIntent.status === 'succeeded') {
                 const transactionId = confirmResult.paymentIntent.id;
 
-                // Update participant registration payment status
+                // Update participant status
                 await axiosSecure.put(`/api/participant/camp/${id}/pay`, { transactionId });
+
+                // Save to payment collection
+                await axiosSecure.post('/api/payments', {
+                    participantId: regData._id,
+                    campId: regData.campId,
+                    amount,
+                    currency: 'usd',
+                    transactionId,
+                    paymentMethod: 'card',
+                    status: 'succeeded',
+                });
 
                 await Swal.fire({
                     icon: 'success',
@@ -104,6 +117,15 @@ const CheckOutForm = () => {
         }
     };
 
+    if (alreadyPaid) {
+        return (
+            <div className="text-green-600 text-center p-6">
+                ✅ You have already paid for this camp.<br />
+                Transaction ID: <code>{regData.transactionId}</code>
+            </div>
+        );
+    }
+
     return (
         <form onSubmit={handleSubmit} className="max-w-md mx-auto p-6 bg-white rounded-lg shadow space-y-4">
             <h2 className="text-xl font-semibold">Pay for: {regData?.campName}</h2>
@@ -113,7 +135,7 @@ const CheckOutForm = () => {
             <button
                 type="submit"
                 className="btn btn-primary w-full"
-                disabled={!stripe || processing}
+                disabled={!stripe || processing || alreadyPaid}
             >
                 {processing ? 'Processing...' : `Pay $${amount.toFixed(2)}`}
             </button>
