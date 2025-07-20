@@ -20,6 +20,7 @@ import ManageRegisteredCamps from "../Pages/organization/ManageRegisteredCamps";
 import Analytics from "../Pages/participent/Analytics";
 import ParticipantProfile from "../Pages/participent/ParticipantProfile";
 import RegisteredCamps from "../Pages/participent/RegisteredCamps";
+import Payment from "../Components/payment/Payment";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -108,6 +109,10 @@ export const router = createBrowserRouter([
       {
         path: "feedback",
         element: <FeedbackForm />, // or a list of camps to give feedback
+      },
+      {
+        path: "payment/:id",
+        element: <Payment></Payment>,
       },
 
       // // ORGANIZER ROUTES

@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import Loader from "../Loader";
 
-const ManageRegisteredCamps = () => {
+const RegisteredCamps = () => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
 
@@ -17,7 +17,9 @@ const ManageRegisteredCamps = () => {
   } = useQuery({
     queryKey: ["participant-registrations", user?.email],
     queryFn: async () => {
-      const res = await axiosSecure.get(`/api/participants?email=${user.email}`);
+      const res = await axiosSecure.get(
+        `/api/participants?email=${user.email}`
+      );
       return res.data;
     },
   });
@@ -37,6 +39,7 @@ const ManageRegisteredCamps = () => {
         Swal.fire("Cancelled!", "Registration has been cancelled.", "success");
         refetch();
       } catch (error) {
+        console.log(error);
         Swal.fire("Error!", "Something went wrong!", "error");
       }
     }
@@ -89,7 +92,9 @@ const ManageRegisteredCamps = () => {
                   <td>
                     {camp.isPaid && camp.paymentConfirmed ? (
                       <Link to={`/dashboard/feedback/${camp._id}`}>
-                        <button className="btn btn-sm btn-info">Feedback</button>
+                        <button className="btn btn-sm btn-info">
+                          Feedback
+                        </button>
                       </Link>
                     ) : (
                       <button className="btn btn-sm btn-disabled" disabled>
@@ -121,4 +126,4 @@ const ManageRegisteredCamps = () => {
   );
 };
 
-export default ManageRegisteredCamps;
+export default RegisteredCamps;
