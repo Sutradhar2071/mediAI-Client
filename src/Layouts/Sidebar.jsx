@@ -42,9 +42,10 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                📋 Analytics
+                📊 Analytics
               </NavLink>
             </li>
+
             <li>
               <NavLink
                 to="/dashboard/participant-profile"
@@ -53,9 +54,10 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                📋 Participant Profile
+                👤 Participant Profile
               </NavLink>
             </li>
+
             <li>
               <NavLink
                 to="/dashboard/register"
@@ -64,18 +66,7 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                📋 Participant register
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/dashboard/feedback"
-                onClick={handleClose}
-                className={({ isActive }) =>
-                  isActive ? activeClass : normalClass
-                }
-              >
-                📝 Give Feedback
+                📝 Participant Register
               </NavLink>
             </li>
             <li>
@@ -86,7 +77,7 @@ const Sidebar = ({ setIsOpen }) => {
                   isActive ? activeClass : normalClass
                 }
               >
-                📝 Give history
+                💳 Payment History
               </NavLink>
             </li>
           </>

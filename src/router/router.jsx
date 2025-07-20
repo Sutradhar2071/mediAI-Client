@@ -107,10 +107,7 @@ export const router = createBrowserRouter([
         path: "register",
         element: <RegisteredCamps></RegisteredCamps>,
       },
-      {
-        path: "feedback",
-        element: <FeedbackForm />, // or a list of camps to give feedback
-      },
+      
       {
         path: "payment/:id",
         element: <Payment></Payment>,
@@ -160,6 +157,10 @@ export const router = createBrowserRouter([
       {
         path: "manage-registrations",
         element: <ManageRegisteredCamps />,
+      },
+      {
+        path: "feedback/:id",
+        element: <FeedbackForm />, 
       },
     ],
   },

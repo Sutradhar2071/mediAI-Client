@@ -5,6 +5,7 @@ import useAuth from "../../hooks/useAuth";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import Loader from "../Loader";
+import { FaChevronLeft, FaChevronRight, FaMoneyBillWave, FaCheckCircle, FaTimesCircle, FaCommentAlt } from "react-icons/fa";
 
 const RegisteredCamps = () => {
   const axiosSecure = useAxiosSecure();
@@ -17,6 +18,8 @@ const RegisteredCamps = () => {
   const {
     data: registrations = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ["participant-registrations", user?.email],
@@ -28,121 +31,158 @@ const RegisteredCamps = () => {
 
   const handleCancel = async (id) => {
     const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "You want to cancel this registration!",
+      title: "Confirm Cancellation",
+      text: "Are you sure you want to cancel this registration?",
       icon: "warning",
       showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
       confirmButtonText: "Yes, cancel it!",
+      cancelButtonText: "No, keep it",
     });
 
     if (result.isConfirmed) {
       try {
         await axiosSecure.delete(`/api/participants/${id}`);
-        Swal.fire("Cancelled!", "Registration has been cancelled.", "success");
+        Swal.fire(
+          "Cancelled!",
+          "Your camp registration has been cancelled.",
+          "success"
+        );
         refetch();
       } catch (error) {
-        console.log(error);
-        Swal.fire("Error!", "Something went wrong!", "error");
+        Swal.fire(
+          "Error!",
+          error.response?.data?.message || "Failed to cancel registration",
+          "error"
+        );
       }
     }
   };
 
-  if (isLoading) return <Loader />;
-
   // Pagination Logic
   const totalItems = registrations.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-  // Slice registrations for current page
   const paginatedRegistrations = registrations.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
-  // Pagination Buttons Generate
-  const paginationButtons = [];
-  for (let i = 1; i <= totalPages; i++) {
-    paginationButtons.push(
-      <button
-        key={i}
-        onClick={() => setCurrentPage(i)}
-        className={`mx-1 px-3 py-1 rounded ${
-          i === currentPage
-            ? "bg-blue-600 text-white"
-            : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-        }`}
-      >
-        {i}
-      </button>
-    );
-  }
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  };
+
+  if (isLoading) return <Loader />;
+  if (isError) return <div className="alert alert-error">Error: {error.message}</div>;
 
   return (
-    <div className="p-4">
-      <h2 className="text-2xl font-semibold mb-4">My Registered Camps</h2>
+    <div className="p-4 md:p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold text-gray-800">My Registered Camps</h2>
+        <div className="text-sm text-gray-500">
+          Total: {registrations.length} camps
+        </div>
+      </div>
 
       {registrations.length === 0 ? (
-        <p>No camp registered yet.</p>
+        <div className="alert alert-info">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            className="stroke-current shrink-0 h-6 w-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+          <span>You haven't registered for any camps yet.</span>
+        </div>
       ) : (
         <>
-          {/* Responsive Table Wrapper */}
-          <div className="overflow-x-auto">
-            <table className="table table-zebra w-full text-center min-w-[600px]">
-              <thead className="bg-base-200">
-                <tr>
-                  <th>#</th>
+          <div className="overflow-x-auto bg-white rounded-lg shadow">
+            <table className="table w-full">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="text-center">#</th>
                   <th>Camp Name</th>
-                  <th>Fees</th>
-                  <th>Payment</th>
-                  <th>Confirmation</th>
-                  <th>Feedback</th>
-                  <th>Cancel</th>
+                  <th className="text-right">Fees (৳)</th>
+                  <th className="text-center">Payment</th>
+                  <th className="text-center">Confirmation</th>
+                  <th className="text-center">Feedback</th>
+                  <th className="text-center">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {paginatedRegistrations.map((camp, index) => (
-                  <tr key={camp._id}>
-                    <td>{(currentPage - 1) * itemsPerPage + index + 1}</td>
+                  <tr key={camp._id} className="hover:bg-gray-50">
+                    <td className="text-center">
+                      {(currentPage - 1) * itemsPerPage + index + 1}
+                    </td>
                     <td>{camp.campName}</td>
-                    <td>৳{camp.campFees}</td>
-                    <td>
+                    <td className="text-right font-medium">৳{camp.campFees}</td>
+                    <td className="text-center">
                       {camp.isPaid ? (
-                        <span className="text-green-600 font-semibold">Paid</span>
+                        <span className="badge badge-success gap-1">
+                          <FaMoneyBillWave /> Paid
+                        </span>
                       ) : (
                         <Link to={`/dashboard/payment/${camp._id}`}>
-                          <button className="btn btn-sm btn-primary">Pay</button>
+                          <button className="btn btn-sm btn-primary">
+                            Pay Now
+                          </button>
                         </Link>
                       )}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {camp.paymentConfirmed ? (
-                        <span className="text-green-600">Confirmed</span>
+                        <span className="badge badge-success gap-1">
+                          <FaCheckCircle /> Confirmed
+                        </span>
                       ) : (
-                        <span className="text-yellow-500">Pending</span>
+                        <span className="badge badge-warning gap-1">
+                          <FaTimesCircle /> Pending
+                        </span>
                       )}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {camp.isPaid && camp.paymentConfirmed ? (
                         <Link to={`/dashboard/feedback/${camp._id}`}>
-                          <button className="btn btn-sm btn-info">Feedback</button>
+                          <button className="btn btn-sm btn-info gap-1">
+                            <FaCommentAlt /> Feedback
+                          </button>
                         </Link>
                       ) : (
-                        <button className="btn btn-sm btn-disabled" disabled>
-                          Feedback
+                        <button
+                          className="btn btn-sm btn-disabled gap-1"
+                          disabled
+                        >
+                          <FaCommentAlt /> Feedback
                         </button>
                       )}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {!camp.isPaid ? (
                         <button
-                          className="btn btn-sm btn-error"
+                          className="btn btn-sm btn-error gap-1"
                           onClick={() => handleCancel(camp._id)}
                         >
-                          Cancel
+                          <FaTimesCircle /> Cancel
                         </button>
                       ) : (
-                        <button className="btn btn-sm btn-disabled" disabled>
-                          Can't Cancel
+                        <button
+                          className="btn btn-sm btn-disabled gap-1"
+                          disabled
+                          title="Cannot cancel after payment"
+                        >
+                          <FaTimesCircle /> Cancel
                         </button>
                       )}
                     </td>
@@ -152,8 +192,44 @@ const RegisteredCamps = () => {
             </table>
           </div>
 
-          {/* Pagination Controls */}
-          <div className="mt-4 flex justify-center">{paginationButtons}</div>
+          {/* Enhanced Pagination */}
+          <div className="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
+            <div className="text-sm text-gray-500">
+              Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}{" "}
+              entries
+            </div>
+
+            <div className="join">
+              <button
+                onClick={handlePrevPage}
+                disabled={currentPage === 1}
+                className="join-item btn btn-sm"
+              >
+                <FaChevronLeft />
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (pageNum) => (
+                  <button
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`join-item btn btn-sm ${
+                      currentPage === pageNum ? "btn-active" : ""
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                )
+              )}
+              <button
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+                className="join-item btn btn-sm"
+              >
+                <FaChevronRight />
+              </button>
+            </div>
+          </div>
         </>
       )}
     </div>
