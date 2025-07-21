@@ -1,218 +1,414 @@
-import { useQuery } from "@tanstack/react-query";
-import { Table, Button, Input, Select, message, Spin } from "antd";
-import { useState, useEffect } from "react";
-import Swal from "sweetalert2";
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  CheckCircleIcon,
+  XCircleIcon,
+  ArrowPathIcon,
+  ExclamationTriangleIcon,
+  TrashIcon,
+  QuestionMarkCircleIcon,
+} from "@heroicons/react/24/outline";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
 
+dayjs.extend(relativeTime);
+
+// 🔍 Reusable SearchBar component (same file)
+const SearchBar = ({ value, onChange, placeholder = "Search..." }) => {
+  return (
+    <div className="mb-4 mt-6">
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </div>
+  );
+};
+
 const ManageRegisteredCamps = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-  // Fetch all registered camps for organizer
-  const { 
-    data: allRegisteredCamps = [], 
-    isLoading, 
-    isError, 
-    error,
-    refetch 
+  const [selectedCamp, setSelectedCamp] = useState(null);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const {
+    data: camps = [],
+    isFetching,
+    isError,
+    refetch,
   } = useQuery({
-    queryKey: ["allRegisteredCamps", user?.email],
-    enabled: !!user?.email,
+    queryKey: ["registeredCamps"],
     queryFn: async () => {
-      try {
-        const res = await axiosSecure.get(`/api/participants/organizer/${user?.email}`);
-        return Array.isArray(res.data) ? res.data : [];
-      } catch (err) {
-        console.error("Error fetching registered camps:", err);
-        throw new Error("Failed to fetch registered camps");
-      }
+      const response = await axiosSecure.get("/api/participants");
+      return response.data.map((camp) => ({
+        ...camp,
+        key: camp._id,
+        formattedDate: dayjs(camp.joinDate).format("MMM D, YYYY h:mm A"),
+        relativeDate: dayjs(camp.joinDate).fromNow(),
+      }));
     },
-    refetchOnWindowFocus: true,
+    enabled: true,
+    staleTime: 1000 * 60 * 5,
   });
 
-  // Auto-refresh every 30 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [refetch]);
-
-  // Filter and search functionality
-  const filteredData = allRegisteredCamps
-    .filter(camp => 
-      camp?.campName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      camp?.participantName?.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .filter(camp => 
-      filterStatus === "all" || 
-      (filterStatus === "paid" && camp?.paymentStatus === "paid") ||
-      (filterStatus === "unpaid" && camp?.paymentStatus !== "paid")
+  const filteredCamps = camps.filter((camp) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      camp.campName?.toLowerCase().includes(query) ||
+      camp.participantName?.toLowerCase().includes(query) ||
+      camp.formattedDate?.toLowerCase().includes(query)
     );
+  });
 
-  // Handle confirmation status change
-  const handleConfirmation = (id, currentStatus) => {
-    const newStatus = currentStatus === "confirmed" ? "pending" : "confirmed";
-    axiosSecure.patch(`api/participants/${id}/confirmation`, { 
-      confirmationStatus: newStatus 
-    })
-    .then(() => {
-      message.success(`Confirmation status updated to ${newStatus}`);
-      refetch();
-    })
-    .catch(err => {
-      console.error("Confirmation update error:", err);
-      message.error("Failed to update confirmation status");
-    });
+  const totalPages = Math.ceil(filteredCamps.length / itemsPerPage);
+  const paginatedCamps = filteredCamps.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const showCancelModal = (camp) => {
+    setSelectedCamp(camp);
+    setIsCancelModalOpen(true);
   };
 
-  // Handle cancellation by organizer
-  const handleCancel = (id, paymentStatus) => {
-    if (paymentStatus === "paid") {
-      message.warning("Cannot cancel paid registrations");
-      return;
-    }
-
-    Swal.fire({
-      title: "Are you sure?",
-      text: "This will cancel the participant's registration!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, cancel it!",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        axiosSecure.delete(`api/participants/${id}`)
-          .then(() => {
-            Swal.fire("Cancelled!", "The registration has been cancelled.", "success");
-            refetch();
-          })
-          .catch(err => {
-            console.error("Cancellation error:", err);
-            message.error("Failed to cancel registration");
-          });
-      }
-    });
+  const handleCancelConfirm = () => {
+    if (!selectedCamp) return;
+    cancelRegistration(selectedCamp._id);
   };
 
-  // Table columns
-  const columns = [
-    {
-      title: "Camp Name",
-      dataIndex: "campName",
-      key: "campName",
-      sorter: (a, b) => a.campName.localeCompare(b.campName)
+  const { mutate: confirmPayment } = useMutation({
+    mutationFn: async (campId) => {
+      setIsLoading(true);
+      return await axiosSecure.patch(`/participants/${campId}/confirm`);
     },
-    {
-      title: "Participant",
-      dataIndex: "participantName",
-      key: "participantName",
+    onSuccess: () => {
+      queryClient.invalidateQueries(["registeredCamps"]);
+      alert("Payment confirmed successfully!", "success");
     },
-    {
-      title: "Email",
-      dataIndex: "participantEmail",
-      key: "participantEmail",
+    onError: (error) => {
+      alert(
+        error.response?.data?.message || "Failed to confirm payment",
+        "error"
+      );
     },
-    {
-      title: "Fees",
-      dataIndex: "campFees",
-      key: "campFees",
-      render: (fees) => `$${fees}`
+    onSettled: () => setIsLoading(false),
+  });
+
+  const { mutate: cancelRegistration } = useMutation({
+    mutationFn: async (campId) => {
+      setIsLoading(true);
+      return await axiosSecure.delete(`/api/participants/${campId}`);
     },
-    {
-      title: "Payment Status",
-      dataIndex: "paymentStatus",
-      key: "paymentStatus",
-      render: (status) => (
-        <span className={status === "paid" ? "text-green-500" : "text-red-500"}>
-          {status || "unpaid"}
+    onSuccess: () => {
+      queryClient.invalidateQueries(["registeredCamps"]);
+      alert("Registration cancelled successfully!", "success");
+      setIsCancelModalOpen(false);
+    },
+    onError: (error) => {
+      alert(
+        error.response?.data?.message || "Failed to cancel registration",
+        "error"
+      );
+    },
+    onSettled: () => setIsLoading(false),
+  });
+
+  const alert = (message, type) => {
+    const bgColor =
+      type === "error"
+        ? "bg-red-100 border-red-400 text-red-700"
+        : "bg-green-100 border-green-400 text-green-700";
+    const icon =
+      type === "error" ? (
+        <ExclamationTriangleIcon className="h-5 w-5" />
+      ) : (
+        <CheckCircleIcon className="h-5 w-5" />
+      );
+
+    return (
+      <div
+        className={`${bgColor} border px-4 py-3 rounded relative mb-4 flex items-center gap-2`}
+      >
+        {icon}
+        <span>{message}</span>
+      </div>
+    );
+  };
+
+  const PaymentStatus = ({ isPaid }) => (
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+        isPaid ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+      }`}
+    >
+      {isPaid ? (
+        <>
+          <CheckCircleIcon className="h-3 w-3 mr-1" />
+          Paid
+        </>
+      ) : (
+        <>
+          <XCircleIcon className="h-3 w-3 mr-1" />
+          Unpaid
+        </>
+      )}
+    </span>
+  );
+
+  const ConfirmationStatus = ({ isPaid, isConfirmed, campId }) => {
+    if (!isPaid) {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+          <QuestionMarkCircleIcon className="h-3 w-3 mr-1" />
+          Waiting for payment
         </span>
-      )
-    },
-    {
-      title: "Confirmation",
-      dataIndex: "confirmationStatus",
-      key: "confirmationStatus",
-      render: (status, record) => (
-        <Button 
-          type={status === "confirmed" ? "primary" : "default"} 
-          onClick={() => handleConfirmation(record._id, status)}
-        >
-          {status === "confirmed" ? "Confirmed" : "Pending"}
-        </Button>
-      )
-    },
-    {
-      title: "Action",
-      key: "action",
-      render: (_, record) => (
-        <Button 
-          danger 
-          disabled={record.paymentStatus === "paid" && record.confirmationStatus === "confirmed"}
-          onClick={() => handleCancel(record._id, record.paymentStatus)}
-        >
-          Cancel
-        </Button>
-      )
+      );
     }
-  ];
 
-  if (isLoading) {
-    return <div className="flex justify-center mt-8"><Spin size="large" /></div>;
-  }
+    return isConfirmed ? (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+        <CheckCircleIcon className="h-3 w-3 mr-1" />
+        Confirmed
+      </span>
+    ) : (
+      <button
+        onClick={() => confirmPayment(campId)}
+        disabled={isLoading}
+        className="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-yellow-100 text-yellow-800 hover:bg-yellow-200 disabled:opacity-50"
+      >
+        <ArrowPathIcon
+          className={`h-3 w-3 mr-1 ${isLoading ? "animate-spin" : ""}`}
+        />
+        Pending
+      </button>
+    );
+  };
+
+  const CancelConfirmationModal = ({
+    camp,
+    onConfirm,
+    onCancel,
+    isLoading,
+  }) => (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg p-6 max-w-md w-full">
+        <div className="flex items-start">
+          <ExclamationTriangleIcon className="h-6 w-6 text-yellow-500 mr-3" />
+          <div>
+            <h3 className="text-lg font-medium text-gray-900">
+              Cancel Registration
+            </h3>
+            <div className="mt-2 text-sm text-gray-500">
+              <p>Are you sure you want to cancel this registration?</p>
+              <div className="mt-3 space-y-1">
+                <p>
+                  <strong>Camp:</strong> {camp?.campName}
+                </p>
+                <p>
+                  <strong>Participant:</strong> {camp?.participantName}
+                </p>
+                <p>
+                  <strong>Registered:</strong> {camp?.formattedDate}
+                </p>
+              </div>
+              {camp?.isPaid && (
+                <div className="mt-3 flex items-center text-yellow-700">
+                  <ExclamationTriangleIcon className="h-4 w-4 mr-1" />
+                  <span className="text-xs">
+                    Manual refund may be required.
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 flex justify-end space-x-3">
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50"
+          >
+            Go Back
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={isLoading}
+            className="px-4 py-2 rounded-md text-sm text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
+          >
+            {isLoading ? "Processing..." : "Confirm Cancel"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 
   if (isError) {
-    return <div className="text-red-500 p-4">Error: {error.message}</div>;
+    return (
+      <div className="p-4 bg-red-100 text-red-700 rounded-md">
+        <h3 className="font-semibold">Failed to load registered camps</h3>
+        <p>Please check your connection and try again.</p>
+        <button
+          onClick={refetch}
+          className="mt-2 text-sm underline text-red-700"
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (
-    <div className="p-4">
-      <h2 className="text-2xl font-bold mb-4">Manage Registered Camps</h2>
-      
-      <div className="flex flex-col md:flex-row gap-4 mb-4">
-        <Input
-          placeholder="Search by camp or participant name"
-          allowClear
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full md:w-1/2"
-        />
-        
-        <Select
-          defaultValue="all"
-          onChange={(value) => setFilterStatus(value)}
-          className="w-full md:w-1/4"
-          options={[
-            { value: "all", label: "All Status" },
-            { value: "paid", label: "Paid Only" },
-            { value: "unpaid", label: "Unpaid Only" }
-          ]}
-        />
+    <div className="px-4 sm:px-6 lg:px-8">
+      <div className="sm:flex sm:items-center">
+        <div className="sm:flex-auto">
+          <h1 className="text-xl font-semibold text-gray-900">
+            Manage Registered Camps
+          </h1>
+          <p className="mt-2 text-sm text-gray-700">
+            View and manage all camp registrations.
+          </p>
+        </div>
       </div>
 
-      <Button 
-        type="primary" 
-        onClick={refetch}
-        className="mb-4"
-      >
-        Refresh List
-      </Button>
-
-      <Table 
-        columns={columns} 
-        dataSource={filteredData} 
-        rowKey="_id"
-        pagination={{
-          current: currentPage,
-          pageSize: 10,
-          onChange: (page) => setCurrentPage(page),
-          showSizeChanger: false
-        }}
+      <SearchBar
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder="Search by camp name or participant name..."
       />
+
+      <div className="mt-4 overflow-x-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+        <table className="min-w-full divide-y divide-gray-300 bg-white">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="text-left px-6 py-3 text-sm font-semibold">
+                Camp
+              </th>
+              <th className="text-right px-6 py-3 text-sm font-semibold">
+                Fees
+              </th>
+              <th className="text-left px-6 py-3 text-sm font-semibold">
+                Participant
+              </th>
+              <th className="text-center px-6 py-3 text-sm font-semibold">
+                Payment
+              </th>
+              <th className="text-center px-6 py-3 text-sm font-semibold">
+                Status
+              </th>
+              <th className="text-right px-6 py-3 text-sm font-semibold">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {isFetching ? (
+              <tr>
+                <td colSpan="6" className="text-center py-4">
+                  Loading...
+                </td>
+              </tr>
+            ) : paginatedCamps.length === 0 ? (
+              <tr>
+                <td colSpan="6" className="text-center py-4 text-gray-500">
+                  No results found.
+                </td>
+              </tr>
+            ) : (
+              paginatedCamps.map((camp) => (
+                <tr key={camp._id}>
+                  <td className="px-6 py-4">{camp.campName}</td>
+                  <td className="px-6 py-4">
+                    ৳
+                    {!isNaN(Number(camp.campFees))
+                      ? Number(camp.campFees).toFixed(2)
+                      : "N/A"}
+                  </td>
+                  <td className="px-6 py-4">
+                    {camp.participantName}
+                    <br />
+                    <span className="text-gray-500">
+                      {camp.participantEmail}
+                    </span>
+                  </td>
+                  <td className="text-center px-6 py-4">
+                    <PaymentStatus isPaid={camp.isPaid} />
+                  </td>
+                  <td className="text-center px-6 py-4">
+                    <ConfirmationStatus
+                      isPaid={camp.isPaid}
+                      isConfirmed={camp.paymentConfirmed}
+                      campId={camp._id}
+                    />
+                  </td>
+                  <td className="text-right px-6 py-4">
+                    <button
+                      onClick={() => showCancelModal(camp)}
+                      disabled={camp.isPaid && camp.paymentConfirmed}
+                      className={`inline-flex items-center text-sm ${
+                        camp.isPaid && camp.paymentConfirmed
+                          ? "text-gray-400 cursor-not-allowed"
+                          : "text-red-600 hover:text-red-900"
+                      }`}
+                    >
+                      <TrashIcon className="h-4 w-4 mr-1" /> Cancel
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+
+        {/* Pagination */}
+        <div className="flex justify-center gap-2 my-4">
+          <button
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="px-3 py-1 border rounded disabled:opacity-50"
+          >
+            Prev
+          </button>
+          {[...Array(totalPages).keys()].map((page) => (
+            <button
+              key={page + 1}
+              onClick={() => setCurrentPage(page + 1)}
+              className={`px-3 py-1 border rounded ${
+                currentPage === page + 1 ? "bg-blue-500 text-white" : ""
+              }`}
+            >
+              {page + 1}
+            </button>
+          ))}
+          <button
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
+            disabled={currentPage === totalPages}
+            className="px-3 py-1 border rounded disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
+      {isCancelModalOpen && (
+        <CancelConfirmationModal
+          camp={selectedCamp}
+          onConfirm={handleCancelConfirm}
+          onCancel={() => setIsCancelModalOpen(false)}
+          isLoading={isLoading}
+        />
+      )}
     </div>
   );
 };

@@ -108,7 +108,7 @@ const Sidebar = ({ setIsOpen }) => {
                 ➕ Add Camp
               </NavLink>
             </li>
-            <li>
+            {/* <li>
               <NavLink
                 to="/dashboard/my-camps"
                 onClick={handleClose}
@@ -118,7 +118,7 @@ const Sidebar = ({ setIsOpen }) => {
               >
                 📂 My Organized Camps
               </NavLink>
-            </li>
+            </li> */}
             <li>
               <NavLink
                 to="/dashboard/manage-registrations"
