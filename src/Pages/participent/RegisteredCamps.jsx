@@ -5,7 +5,14 @@ import useAuth from "../../hooks/useAuth";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import Loader from "../Loader";
-import { FaChevronLeft, FaChevronRight, FaMoneyBillWave, FaCheckCircle, FaTimesCircle, FaCommentAlt } from "react-icons/fa";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaMoneyBillWave,
+  FaCheckCircle,
+  FaTimesCircle,
+  FaCommentAlt,
+} from "react-icons/fa";
 import SearchInput from "../../Components/SearchInput";
 
 const RegisteredCamps = () => {
@@ -15,9 +22,15 @@ const RegisteredCamps = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-  
+
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Modal & Feedback state
+  const [showModal, setShowModal] = useState(false);
+  const [selectedCampId, setSelectedCampId] = useState(null);
+  const [feedbackRating, setFeedbackRating] = useState(5);
+  const [feedbackComment, setFeedbackComment] = useState("");
 
   const {
     data: registrations = [],
@@ -36,15 +49,19 @@ const RegisteredCamps = () => {
   // Filter registrations based on search term
   const filteredRegistrations = useMemo(() => {
     if (!searchTerm) return registrations;
-    
+
     const term = searchTerm.toLowerCase();
-    return registrations.filter(registration => 
-      registration.campName.toLowerCase().includes(term) ||
-      (registration.date && new Date(registration.date).toLocaleDateString().includes(term)) ||
-      (registration.professionalName && registration.professionalName.toLowerCase().includes(term))
+    return registrations.filter(
+      (registration) =>
+        registration.campName.toLowerCase().includes(term) ||
+        (registration.date &&
+          new Date(registration.date).toLocaleDateString().includes(term)) ||
+        (registration.professionalName &&
+          registration.professionalName.toLowerCase().includes(term))
     );
   }, [registrations, searchTerm]);
 
+  // Cancel registration handler
   const handleCancel = async (id) => {
     const result = await Swal.fire({
       title: "Confirm Cancellation",
@@ -76,7 +93,7 @@ const RegisteredCamps = () => {
     }
   };
 
-  // Pagination Logic for filtered results
+  // Pagination Logic
   const totalItems = filteredRegistrations.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const paginatedRegistrations = filteredRegistrations.slice(
@@ -97,8 +114,41 @@ const RegisteredCamps = () => {
     setCurrentPage(1);
   }, [searchTerm]);
 
+  // Open feedback modal
+  const openFeedbackModal = (campId) => {
+    setSelectedCampId(campId);
+    setFeedbackRating(5);
+    setFeedbackComment("");
+    setShowModal(true);
+  };
+
+  // Submit feedback handler
+  const handleFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedCampId) return;
+
+    const feedbackData = {
+      participantEmail: user.email,
+      campId: selectedCampId,
+      rating: Number(feedbackRating),
+      comment: feedbackComment,
+      date: new Date(),
+    };
+
+    try {
+      await axiosSecure.post("/api/feedback", feedbackData);
+      Swal.fire("Thank you!", "Your feedback has been submitted.", "success");
+      setShowModal(false);
+      setSelectedCampId(null);
+    } catch (err) {
+      console.log(err)
+      Swal.fire("Error", "Failed to submit feedback", "error");
+    }
+  };
+
   if (isLoading) return <Loader />;
-  if (isError) return <div className="alert alert-error">Error: {error.message}</div>;
+  if (isError)
+    return <div className="alert alert-error">Error: {error.message}</div>;
 
   return (
     <div className="p-4 md:p-6">
@@ -117,7 +167,7 @@ const RegisteredCamps = () => {
       </div>
 
       {filteredRegistrations.length === 0 ? (
-        <div className="alert alert-info">
+        <div className="alert alert-info flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -132,7 +182,7 @@ const RegisteredCamps = () => {
             ></path>
           </svg>
           <span>
-            {searchTerm 
+            {searchTerm
               ? "No matching camps found for your search."
               : "You haven't registered for any camps yet."}
           </span>
@@ -179,9 +229,7 @@ const RegisteredCamps = () => {
                         </span>
                       ) : (
                         <Link to={`/dashboard/payment/${camp._id}`}>
-                          <button className="btn btn-sm btn-primary">
-                            Pay Now
-                          </button>
+                          <button className="btn btn-sm btn-primary">Pay Now</button>
                         </Link>
                       )}
                     </td>
@@ -198,16 +246,14 @@ const RegisteredCamps = () => {
                     </td>
                     <td className="text-center">
                       {camp.isPaid && camp.paymentConfirmed ? (
-                        <Link to={`/dashboard/feedback/${camp._id}`}>
-                          <button className="btn btn-sm btn-info gap-1">
-                            <FaCommentAlt /> Feedback
-                          </button>
-                        </Link>
-                      ) : (
                         <button
-                          className="btn btn-sm btn-disabled gap-1"
-                          disabled
+                          className="btn btn-sm btn-info gap-1"
+                          onClick={() => openFeedbackModal(camp._id)}
                         >
+                          <FaCommentAlt /> Feedback
+                        </button>
+                      ) : (
+                        <button className="btn btn-sm btn-disabled gap-1" disabled>
                           <FaCommentAlt /> Feedback
                         </button>
                       )}
@@ -236,12 +282,11 @@ const RegisteredCamps = () => {
             </table>
           </div>
 
-          {/* Enhanced Pagination */}
+          {/* Pagination */}
           <div className="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
             <div className="text-sm text-gray-500">
               Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
-              {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}{" "}
-              entries
+              {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} entries
             </div>
 
             <div className="join">
@@ -252,19 +297,17 @@ const RegisteredCamps = () => {
               >
                 <FaChevronLeft />
               </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (pageNum) => (
-                  <button
-                    key={pageNum}
-                    onClick={() => setCurrentPage(pageNum)}
-                    className={`join-item btn btn-sm ${
-                      currentPage === pageNum ? "btn-active" : ""
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                )
-              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  onClick={() => setCurrentPage(pageNum)}
+                  className={`join-item btn btn-sm ${
+                    currentPage === pageNum ? "btn-active" : ""
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
@@ -275,6 +318,52 @@ const RegisteredCamps = () => {
             </div>
           </div>
         </>
+      )}
+
+      {/* Feedback Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h3 className="text-xl font-semibold mb-4">Submit Feedback</h3>
+            <form onSubmit={handleFeedbackSubmit} className="space-y-4">
+              <div>
+                <label className="block mb-1 font-medium">Rating (1-5)</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="5"
+                  value={feedbackRating}
+                  onChange={(e) => setFeedbackRating(e.target.value)}
+                  className="input input-bordered w-full"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block mb-1 font-medium">Comment</label>
+                <textarea
+                  rows="3"
+                  value={feedbackComment}
+                  onChange={(e) => setFeedbackComment(e.target.value)}
+                  className="textarea textarea-bordered w-full"
+                  placeholder="Write your feedback..."
+                  required
+                ></textarea>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Submit
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

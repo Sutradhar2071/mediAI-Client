@@ -11,7 +11,6 @@ import {
   FaCalendarAlt,
   FaMoneyBill,
 } from "react-icons/fa";
-import FeedbackForm from "./participent/FeedbackForm";
 
 const CampDetails = () => {
   const { id } = useParams();
@@ -59,7 +58,7 @@ const CampDetails = () => {
       await axiosSecure.patch(`/api/camps/${camp._id}/increase-count`);
       setShowModal(false);
       Swal.fire("Success", "You’ve joined the camp!", "success");
-      refetch(); // Update participantCount
+      refetch(); // Refresh camp details to update participant count
     } catch (err) {
       console.error(err);
       Swal.fire("Error", "Could not join camp", "error");
@@ -116,13 +115,7 @@ const CampDetails = () => {
         </div>
       </div>
 
-      {camp._id && (
-        <div className="mt-10">
-          <FeedbackForm campId={camp._id} campName={camp.campName} />
-        </div>
-      )}
-
-      {/* Modal */}
+      {/* Modal for Registration */}
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
           <div className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-lg p-6 relative">
