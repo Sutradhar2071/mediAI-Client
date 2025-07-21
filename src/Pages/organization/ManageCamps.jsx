@@ -4,13 +4,46 @@ import Swal from "sweetalert2";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
 import Loader from "../Loader";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+
+// Reusable SearchBar Component
+const SearchBar = ({ searchTerm, setSearchTerm, placeholder }) => {
+  return (
+    <div className="mb-6">
+      <div className="relative max-w-md mx-auto">
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg
+            className="h-5 w-5 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+        </div>
+        <input
+          type="text"
+          className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          placeholder={placeholder || "Search..."}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+    </div>
+  );
+};
 
 const ManageCamps = () => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
   const itemsPerPage = 10;
 
   const {
@@ -25,6 +58,19 @@ const ManageCamps = () => {
       return res.data;
     },
   });
+
+  // Filter camps based on search term
+  const filteredCamps = useMemo(() => {
+    if (!searchTerm) return camps;
+    const term = searchTerm.toLowerCase();
+    return camps.filter(
+      (camp) =>
+        camp.campName.toLowerCase().includes(term) ||
+        camp.location.toLowerCase().includes(term) ||
+        camp.healthcareProfessional.toLowerCase().includes(term) ||
+        new Date(camp.dateTime).toLocaleString().toLowerCase().includes(term)
+    );
+  }, [camps, searchTerm]);
 
   const handleDelete = async (campId) => {
     const result = await Swal.fire({
@@ -57,9 +103,9 @@ const ManageCamps = () => {
   if (isLoading) return <Loader />;
 
   // Pagination calculations
-  const totalItems = camps.length;
+  const totalItems = filteredCamps.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const paginatedCamps = camps.slice(
+  const paginatedCamps = filteredCamps.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -70,8 +116,17 @@ const ManageCamps = () => {
         📋 Manage Your Camps
       </h2>
 
-      {camps.length === 0 ? (
-        <p className="text-center text-gray-500">No camps created yet.</p>
+      {/* Search Bar */}
+      <SearchBar
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        placeholder="Search by camp name, location, doctor, or date..."
+      />
+
+      {filteredCamps.length === 0 ? (
+        <p className="text-center text-gray-500">
+          {searchTerm ? "No matching camps found" : "No camps created yet."}
+        </p>
       ) : (
         <>
           <div className="overflow-x-auto">
@@ -115,21 +170,53 @@ const ManageCamps = () => {
           </div>
 
           {/* Pagination Controls */}
-          <div className="flex justify-center mt-6 space-x-2">
-            {Array.from({ length: totalPages }, (_, i) => (
+          {totalPages > 1 && (
+            <div className="flex justify-center mt-6 space-x-2">
               <button
-                key={i}
-                onClick={() => setCurrentPage(i + 1)}
-                className={`btn btn-sm ${
-                  currentPage === i + 1
-                    ? "btn-primary"
-                    : "btn-outline btn-primary"
-                }`}
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="btn btn-sm btn-outline btn-primary disabled:opacity-50"
               >
-                {i + 1}
+                Previous
               </button>
-            ))}
-          </div>
+              
+              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                let pageNum;
+                if (totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (currentPage <= 3) {
+                  pageNum = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  pageNum = totalPages - 4 + i;
+                } else {
+                  pageNum = currentPage - 2 + i;
+                }
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`btn btn-sm ${
+                      currentPage === pageNum
+                        ? "btn-primary"
+                        : "btn-outline btn-primary"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
+
+              <button
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={currentPage === totalPages}
+                className="btn btn-sm btn-outline btn-primary disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

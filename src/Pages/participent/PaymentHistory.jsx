@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
 import Loader from "../Loader";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaSearch } from "react-icons/fa";
 
 const PaymentHistory = () => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
   const itemsPerPage = 10;
 
   const { data: payments = [], isLoading, error } = useQuery({
@@ -20,9 +21,22 @@ const PaymentHistory = () => {
     enabled: !!user?.email,
   });
 
-  // Pagination logic
-  const totalPages = Math.ceil(payments.length / itemsPerPage);
-  const paginatedPayments = payments.slice(
+  // Filter payments based on search term
+  const filteredPayments = useMemo(() => {
+    if (!searchTerm) return payments;
+    
+    const term = searchTerm.toLowerCase();
+    return payments.filter(payment => 
+      payment.campName?.toLowerCase().includes(term) ||
+      payment.transactionId?.toLowerCase().includes(term) ||
+      payment.amount.toString().includes(term) ||
+      payment.status?.toLowerCase().includes(term)
+    );
+  }, [payments, searchTerm]);
+
+  // Pagination logic for filtered results
+  const totalPages = Math.ceil(filteredPayments.length / itemsPerPage);
+  const paginatedPayments = filteredPayments.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -34,6 +48,11 @@ const PaymentHistory = () => {
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
+
+  // Reset to first page when search term changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   if (isLoading) return <Loader />;
   if (error)
@@ -58,9 +77,26 @@ const PaymentHistory = () => {
 
   return (
     <div className="p-4">
-      <h2 className="text-2xl font-semibold mb-6 text-center">Payment History</h2>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <h2 className="text-2xl font-semibold">Payment History</h2>
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search by camp, transaction, amount..."
+              className="input input-bordered w-full max-w-xs pl-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <FaSearch className="absolute left-3 top-3 text-gray-400" />
+          </div>
+          <div className="text-sm text-gray-500">
+            Showing {filteredPayments.length} of {payments.length} records
+          </div>
+        </div>
+      </div>
 
-      {payments.length === 0 ? (
+      {filteredPayments.length === 0 ? (
         <div className="alert alert-info max-w-md mx-auto">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -75,7 +111,11 @@ const PaymentHistory = () => {
               d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
             ></path>
           </svg>
-          <span>No payment records found.</span>
+          <span>
+            {searchTerm 
+              ? "No matching payments found for your search."
+              : "No payment records found."}
+          </span>
         </div>
       ) : (
         <>
@@ -89,6 +129,7 @@ const PaymentHistory = () => {
                   <th className="text-center">Status</th>
                   <th className="text-center">Confirmation</th>
                   <th>Transaction ID</th>
+                  <th>Date</th>
                 </tr>
               </thead>
               <tbody>
@@ -97,9 +138,16 @@ const PaymentHistory = () => {
                     <td className="text-center">
                       {(currentPage - 1) * itemsPerPage + index + 1}
                     </td>
-                    <td>{payment.campName || "N/A"}</td>
+                    <td>
+                      <div className="font-medium">{payment.campName || "N/A"}</div>
+                      {payment.date && (
+                        <div className="text-xs text-gray-500">
+                          {new Date(payment.date).toLocaleDateString()}
+                        </div>
+                      )}
+                    </td>
                     <td className="text-right font-medium">
-                      {payment.amount.toFixed(2)}
+                      ৳{payment.amount.toFixed(2)}
                     </td>
                     <td className="text-center">
                       <span
@@ -126,6 +174,13 @@ const PaymentHistory = () => {
                     <td>
                       <code className="text-xs">{payment.transactionId || "N/A"}</code>
                     </td>
+                    <td>
+                      {payment.date && (
+                        <div className="text-xs">
+                          {new Date(payment.date).toLocaleDateString()}
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -133,7 +188,13 @@ const PaymentHistory = () => {
           </div>
 
           {/* Pagination Controls */}
-          <div className="flex justify-center mt-6">
+          <div className="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
+            <div className="text-sm text-gray-500">
+              Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
+              {Math.min(currentPage * itemsPerPage, filteredPayments.length)} of{" "}
+              {filteredPayments.length} records
+            </div>
+
             <div className="join">
               <button
                 onClick={handlePrevPage}
@@ -163,12 +224,6 @@ const PaymentHistory = () => {
                 <FaChevronRight />
               </button>
             </div>
-          </div>
-
-          <div className="text-center mt-2 text-sm text-gray-500">
-            Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
-            {Math.min(currentPage * itemsPerPage, payments.length)} of{" "}
-            {payments.length} records
           </div>
         </>
       )}

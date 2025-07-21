@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import Loader from "../Loader";
 import { FaChevronLeft, FaChevronRight, FaMoneyBillWave, FaCheckCircle, FaTimesCircle, FaCommentAlt } from "react-icons/fa";
+import SearchInput from "../../Components/SearchInput";
 
 const RegisteredCamps = () => {
   const axiosSecure = useAxiosSecure();
@@ -14,6 +15,9 @@ const RegisteredCamps = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  
+  // Search state
+  const [searchTerm, setSearchTerm] = useState("");
 
   const {
     data: registrations = [],
@@ -28,6 +32,18 @@ const RegisteredCamps = () => {
       return res.data;
     },
   });
+
+  // Filter registrations based on search term
+  const filteredRegistrations = useMemo(() => {
+    if (!searchTerm) return registrations;
+    
+    const term = searchTerm.toLowerCase();
+    return registrations.filter(registration => 
+      registration.campName.toLowerCase().includes(term) ||
+      (registration.date && new Date(registration.date).toLocaleDateString().includes(term)) ||
+      (registration.professionalName && registration.professionalName.toLowerCase().includes(term))
+    );
+  }, [registrations, searchTerm]);
 
   const handleCancel = async (id) => {
     const result = await Swal.fire({
@@ -60,10 +76,10 @@ const RegisteredCamps = () => {
     }
   };
 
-  // Pagination Logic
-  const totalItems = registrations.length;
+  // Pagination Logic for filtered results
+  const totalItems = filteredRegistrations.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const paginatedRegistrations = registrations.slice(
+  const paginatedRegistrations = filteredRegistrations.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -76,19 +92,31 @@ const RegisteredCamps = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
+  // Reset to first page when search term changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
   if (isLoading) return <Loader />;
   if (isError) return <div className="alert alert-error">Error: {error.message}</div>;
 
   return (
     <div className="p-4 md:p-6">
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <h2 className="text-2xl font-bold text-gray-800">My Registered Camps</h2>
-        <div className="text-sm text-gray-500">
-          Total: {registrations.length} camps
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by camp name..."
+          />
+          <div className="text-sm text-gray-500">
+            Showing {filteredRegistrations.length} of {registrations.length} camps
+          </div>
         </div>
       </div>
 
-      {registrations.length === 0 ? (
+      {filteredRegistrations.length === 0 ? (
         <div className="alert alert-info">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -103,7 +131,11 @@ const RegisteredCamps = () => {
               d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
             ></path>
           </svg>
-          <span>You haven't registered for any camps yet.</span>
+          <span>
+            {searchTerm 
+              ? "No matching camps found for your search."
+              : "You haven't registered for any camps yet."}
+          </span>
         </div>
       ) : (
         <>
@@ -126,7 +158,19 @@ const RegisteredCamps = () => {
                     <td className="text-center">
                       {(currentPage - 1) * itemsPerPage + index + 1}
                     </td>
-                    <td>{camp.campName}</td>
+                    <td>
+                      <div className="font-medium">{camp.campName}</div>
+                      {camp.date && (
+                        <div className="text-xs text-gray-500">
+                          {new Date(camp.date).toLocaleDateString()}
+                        </div>
+                      )}
+                      {camp.professionalName && (
+                        <div className="text-xs text-gray-500">
+                          By: {camp.professionalName}
+                        </div>
+                      )}
+                    </td>
                     <td className="text-right font-medium">৳{camp.campFees}</td>
                     <td className="text-center">
                       {camp.isPaid ? (
