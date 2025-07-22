@@ -2,8 +2,10 @@ import { useForm } from "react-hook-form";
 import useAxiosSecure from "../hooks/useAxiosSecure";
 import useAuth from "../hooks/useAuth";
 import Swal from "sweetalert2";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const AddCamp = () => {
+  useDocumentTitle("MediAI- Add Camp")
   const {
     register,
     handleSubmit,

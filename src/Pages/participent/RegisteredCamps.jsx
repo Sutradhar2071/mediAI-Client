@@ -14,8 +14,10 @@ import {
   FaCommentAlt,
 } from "react-icons/fa";
 import SearchInput from "../../Components/SearchInput";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const RegisteredCamps = () => {
+  useDocumentTitle("MediAI- Participant Registered")
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
 

@@ -2,8 +2,7 @@ import axios from "axios";
 import { useEffect } from "react";
 
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:5000", // 🔁 তোমার API base URL
-//   withCredentials: true, // যদি cookie/token use করো
+  baseURL: "http://localhost:5000",
 });
 
 const useAxiosSecure = () => {

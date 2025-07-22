@@ -4,8 +4,10 @@ import useAxiosSecure from "../hooks/useAxiosSecure";
 import Loader from "./Loader";
 import MakeOrganizerButton from "./organization/MakeOrganizerButton";
 import { FaChevronLeft, FaChevronRight, FaSearch } from "react-icons/fa";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const AllUsers = () => {
+  useDocumentTitle("MediAI- All User")
   const axiosSecure = useAxiosSecure();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");

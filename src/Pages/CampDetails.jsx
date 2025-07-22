@@ -11,8 +11,10 @@ import {
   FaCalendarAlt,
   FaMoneyBill,
 } from "react-icons/fa";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const CampDetails = () => {
+  useDocumentTitle("MediAI- Details")
   const { id } = useParams();
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();

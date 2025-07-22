@@ -4,8 +4,10 @@ import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
 import Loader from "../Loader";
 import { FaChevronLeft, FaChevronRight, FaSearch } from "react-icons/fa";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const PaymentHistory = () => {
+  useDocumentTitle("MediAI- Payment History")
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);

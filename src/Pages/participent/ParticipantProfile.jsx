@@ -5,8 +5,10 @@ import { updateProfile } from "firebase/auth";
 import { auth } from "../../firebase/firebase.init";
 import useAuth from "../../hooks/useAuth";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const ParticipantProfile = () => {
+  useDocumentTitle("MediAI- Partipant Profile")
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
   const { register, handleSubmit, reset } = useForm();

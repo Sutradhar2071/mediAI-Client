@@ -12,6 +12,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 dayjs.extend(relativeTime);
 
@@ -31,6 +32,7 @@ const SearchBar = ({ value, onChange, placeholder = "Search..." }) => {
 };
 
 const ManageRegisteredCamps = () => {
+  useDocumentTitle("MediAI- Manage Registered")
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
   const queryClient = useQueryClient();

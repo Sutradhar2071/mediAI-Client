@@ -5,9 +5,11 @@ import useAxiosSecure from "../../hooks/useAxiosSecure";
 import useAuth from "../../hooks/useAuth";
 import Loader from "../Loader";
 import { useState, useMemo } from "react";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 // Reusable SearchBar Component
 const SearchBar = ({ searchTerm, setSearchTerm, placeholder }) => {
+  useDocumentTitle("MediAI- Manage Camp")
   return (
     <div className="mb-6">
       <div className="relative max-w-md mx-auto">

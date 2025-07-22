@@ -22,6 +22,8 @@ import ParticipantProfile from "../Pages/participent/ParticipantProfile";
 import RegisteredCamps from "../Pages/participent/RegisteredCamps";
 import Payment from "../Components/payment/Payment";
 import PaymentHistory from "../Pages/participent/PaymentHistory";
+import OverviewSection from "../Components/OverviewSection";
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -47,7 +49,7 @@ export const router = createBrowserRouter([
         path: "add-camp",
         element: (
           <OrganizerRoute>
-            <AddCamp></AddCamp>
+            <AddCamp />
           </OrganizerRoute>
         ),
       },
@@ -55,7 +57,7 @@ export const router = createBrowserRouter([
         path: "/camp-details/:id",
         element: (
           <PrivateRoute>
-            <CampDetails></CampDetails>
+            <CampDetails />
           </PrivateRoute>
         ),
       },
@@ -69,13 +71,13 @@ export const router = createBrowserRouter([
       },
       {
         path: "unauthorized",
-        element: <Unauthorized></Unauthorized>,
+        element: <Unauthorized />,
       },
       {
         path: "all-users",
         element: (
           <OrganizerRoute>
-            <AllUsers></AllUsers>
+            <AllUsers />
           </OrganizerRoute>
         ),
       },
@@ -90,30 +92,35 @@ export const router = createBrowserRouter([
       </PrivateRoute>
     ),
     children: [
+      // ✅ Default Overview Route
+      {
+        index: true,
+        element: <OverviewSection />,
+      },
+
       // PARTICIPANT ROUTES
-      // {
-      //   path: "registered-camps",
-      //   element: <RegisteredCamps />,
-      // },
       {
         path: "participant-profile",
-        element: <ParticipantProfile></ParticipantProfile>,
+        element: <ParticipantProfile />,
       },
       {
         path: "registered-camps",
-        element: <Analytics></Analytics>,
+        element: <Analytics />,
       },
       {
         path: "register",
-        element: <RegisteredCamps></RegisteredCamps>,
+        element: <RegisteredCamps />,
       },
-      
       {
         path: "payment/:id",
-        element: <Payment></Payment>,
+        element: <Payment />,
+      },
+      {
+        path: "payment-history",
+        element: <PaymentHistory />,
       },
 
-      // // ORGANIZER ROUTES
+      // ORGANIZER ROUTES
       {
         path: "add-camp",
         element: (
@@ -124,21 +131,17 @@ export const router = createBrowserRouter([
       },
       {
         path: "organizer-profile",
-        element: <OrganizerProfile></OrganizerProfile>,
+        element: <OrganizerProfile />,
       },
       {
         path: "manage-camps",
-        element: <ManageCamps></ManageCamps>,
-      },
-      {
-        path: "payment-history",
-        element: <PaymentHistory></PaymentHistory>,
+        element: <ManageCamps />,
       },
       {
         path: "update-camp/:campId",
         element: (
           <OrganizerRoute>
-            <UpdateCamp></UpdateCamp>
+            <UpdateCamp />
           </OrganizerRoute>
         ),
       },
@@ -146,21 +149,17 @@ export const router = createBrowserRouter([
         path: "all-users",
         element: (
           <OrganizerRoute>
-            <AllUsers></AllUsers>
+            <AllUsers />
           </OrganizerRoute>
         ),
       },
-      // {
-      //   path: "my-camps",
-      //   element: <MyOrganizedCamps />,
-      // },
       {
         path: "manage-registrations",
         element: <ManageRegisteredCamps />,
       },
       {
         path: "feedback/:id",
-        element: <FeedbackForm />, 
+        element: <FeedbackForm />,
       },
     ],
   },

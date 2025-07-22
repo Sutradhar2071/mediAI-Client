@@ -3,12 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { PieChart, Pie, Cell, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import useAuth from "../../hooks/useAuth";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 // import useAuth from "../../hooks/useAuth";
 // import useAxiosSecure from "../../hooks/useAxiosSecure";
 
 const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff7f50", "#00bcd4", "#ff6f61"];
 
 const Analytics = () => {
+  useDocumentTitle("MediAI- Analytics")
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
 

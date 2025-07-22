@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Loader from "../Loader";
 import { useState } from "react";
+import useDocumentTitle from "../../hooks/useDocumentTitle";
 
 const AvailableCamps = () => {
+  useDocumentTitle("MediAI- Available Camps")
   const axiosSecure = useAxiosSecure();
 
   const [searchTerm, setSearchTerm] = useState("");

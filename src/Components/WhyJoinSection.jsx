@@ -17,48 +17,48 @@ const WhyJoinSection = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Card 1 */}
-          <div className="bg-white dark:bg-gray-800 shadow-md rounded-xl p-6">
+          <div className="bg-white shadow-md rounded-xl p-6">
             <FaUserMd className="text-4xl text-blue-500 mb-4 mx-auto" />
-            <h4 className="text-xl text-white font-semibold mb-2">
+            <h4 className="text-xl text-gray-800 font-semibold mb-2">
               Certified Doctors
             </h4>
-            <p className="text-gray-600 dark:text-gray-300 text-sm">
+            <p className="text-gray-600 text-sm">
               Our camps are run by verified healthcare professionals to ensure
               quality and safe treatment.
             </p>
           </div>
 
           {/* Card 2 */}
-          <div className="bg-white dark:bg-gray-800 shadow-md rounded-xl p-6">
+          <div className="bg-white shadow-md rounded-xl p-6">
             <FaStethoscope className="text-4xl text-green-500 mb-4 mx-auto" />
-            <h4 className="text-xl text-white font-semibold mb-2">
+            <h4 className="text-xl text-gray-800 font-semibold mb-2">
               Comprehensive Checkups
             </h4>
-            <p className="text-gray-600 dark:text-gray-300 text-sm">
+            <p className="text-gray-600 text-sm">
               Regular health screenings, diagnosis and consultation are included
               for complete care.
             </p>
           </div>
 
           {/* Card 3 */}
-          <div className="bg-white dark:bg-gray-800 shadow-md rounded-xl p-6">
+          <div className="bg-white shadow-md rounded-xl p-6">
             <FaShieldAlt className="text-4xl text-purple-500 mb-4 mx-auto" />
-            <h4 className="text-xl text-white font-semibold mb-2">
+            <h4 className="text-xl text-gray-800 font-semibold mb-2">
               Safe & Secure
             </h4>
-            <p className="text-gray-600 dark:text-gray-300 text-sm">
+            <p className="text-gray-600 text-sm">
               Your health and privacy are our top priority. We follow strict
               hygiene and data protection.
             </p>
           </div>
 
           {/* Card 4 */}
-          <div className="bg-white dark:bg-gray-800 shadow-md rounded-xl p-6">
+          <div className="bg-white shadow-md rounded-xl p-6">
             <FaUsers className="text-4xl text-red-500 mb-4 mx-auto" />
-            <h4 className="text-xl text-white font-semibold mb-2">
+            <h4 className="text-xl text-gray-800 font-semibold mb-2">
               Community Impact
             </h4>
-            <p className="text-gray-600 dark:text-gray-300 text-sm">
+            <p className="text-gray-600 text-sm">
               We organize camps in underserved areas to ensure no one is left
               without basic healthcare.
             </p>
