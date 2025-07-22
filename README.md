@@ -1,12 +1,30 @@
-# React + Vite
+# 🏕️ MCMS - Medical Camp Management System (Client)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Organizer Login Credentials:**
+- **Username:** ringku.sutradhar@gmail.com
+- **Password:** 123456rR
 
-Currently, two official plugins are available:
+**🔗 Live Website:** https://mediai-1a44c.web.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🔍 Features
 
-## Expanding the ESLint configuration
+1. 🧑‍💼 Organizer, Admin এবং Volunteer Panel সহ Role-based Dashboard.
+2. 🔐 Firebase Authentication (Email/Password, Google Sign-in).
+3. 🌐 Public Pages: Home, Camps, Feedbacks, About.
+4. 🧾 Camp Registration with real-time form validation.
+5. ⭐ Camp Feedback and Star Ratings system.
+6. 📊 Organizer Dashboard: Add Camp, Manage Registered Users, Feedback Analysis.
+7. 🚀 Admin Dashboard: Manage Camps, Manage Users, Add Roles.
+8. 📱 100% Responsive UI for mobile, tablet, and desktop.
+9. 🎨 Modern UI using React, TailwindCSS, and DaisyUI.
+10. ⚡ Private Routes, JWT-secured API calls, and loading spinners.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🧩 Tech Stack
+
+- React.js
+- React Router DOM
+- Firebase Auth
+- React Query (Tanstack)
+- TailwindCSS + DaisyUI
+- Axios
+- JWT Auth Integration
