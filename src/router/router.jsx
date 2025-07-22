@@ -37,14 +37,7 @@ export const router = createBrowserRouter([
         path: "available-camp",
         element: <AvailableCamps />,
       },
-      {
-        path: "join",
-        Component: Login,
-      },
-      {
-        path: "register",
-        Component: Register,
-      },
+
       {
         path: "add-camp",
         element: (
@@ -82,6 +75,14 @@ export const router = createBrowserRouter([
         ),
       },
     ],
+  },
+  {
+    path: "join",
+    Component: Login,
+  },
+  {
+    path: "register",
+    Component: Register,
   },
 
   {
