@@ -7,6 +7,7 @@ import Support24_7Section from "../../Components/Support24_7Section";
 import MissionVisionSection from "../../Components/MissionVisionSection";
 import VIPLoyaltySection from "../../Components/VIPLoyaltySection ";
 import ClientSuccessSection from "../../Components/ClientSuccessSection ";
+import StickyContact from "../AvailableCamps/StickyContact";
 
 const Home = () => {
   useDocumentTitle("MediAI- Home");
@@ -26,6 +27,8 @@ const Home = () => {
       <Support24_7Section></Support24_7Section>
 
       <ClientSuccessSection></ClientSuccessSection>
+
+      <StickyContact></StickyContact>
     </div>
   );
 };
