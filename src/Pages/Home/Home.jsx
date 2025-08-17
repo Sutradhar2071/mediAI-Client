@@ -3,6 +3,7 @@ import BannerSlider from "../../Components/banner/BannerSlider";
 import PopularCamps from "../participent/PopularCamps";
 import WhyJoinSection from "../../Components/WhyJoinSection";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
+import Support24_7Section from "../../Components/Support24_7Section";
 
 const Home = () => {
   useDocumentTitle("MediAI- Home")
@@ -14,6 +15,8 @@ const Home = () => {
       <FeedbackList></FeedbackList>
 
       <WhyJoinSection></WhyJoinSection>
+
+      <Support24_7Section></Support24_7Section>
     </div>
   );
 };
