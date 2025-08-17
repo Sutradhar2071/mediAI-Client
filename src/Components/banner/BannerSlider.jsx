@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Success stories data with alt text for accessibility
 const successStories = [
   {
     id: 1,
@@ -8,6 +9,7 @@ const successStories = [
     description:
       "Provided free eye screening and distributed glasses to 300+ patients.",
     image: "https://i.ibb.co/GvyXv8bq/images-5.jpg",
+    alt: "Eye checkup camp event",
   },
   {
     id: 2,
@@ -16,6 +18,7 @@ const successStories = [
       "Vaccinated over 1000 people in rural areas, helping to control the pandemic.",
     image:
       "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=800&q=80",
+    alt: "Covid-19 vaccination drive",
   },
   {
     id: 3,
@@ -23,97 +26,149 @@ const successStories = [
     description:
       "Organized workshops on child nutrition benefiting over 500 families.",
     image: "https://i.ibb.co/V735XWh/images-4.jpg",
+    alt: "Child nutrition workshop",
   },
 ];
 
 const BannerSlider = () => {
-  const [[page], setPage] = useState([0, 0]);
+  const [[page, direction], setPage] = useState([0, 0]);
+  const imageIndex = Math.abs(page % successStories.length);
 
-  const imageIndex =
-    ((page % successStories.length) + successStories.length) %
-    successStories.length;
-
-  // Auto slide every 5 seconds
+  // Auto slide every 6 seconds for better UX
   useEffect(() => {
     const timer = setInterval(() => {
       setPage(([prevPage]) => [prevPage + 1, 1]);
-    }, 3000);
+    }, 6000);
 
     return () => clearInterval(timer);
   }, []);
 
-  // Animation variants for slide in/out
+  // Animation variants for smooth transitions
   const variants = {
     enter: (direction) => ({
-      x: direction > 0 ? 300 : -300,
+      x: direction > 0 ? 1000 : -1000,
       opacity: 0,
+      scale: 0.95,
     }),
     center: {
-      zIndex: 1,
       x: 0,
       opacity: 1,
+      scale: 1,
+      zIndex: 1,
     },
+    exit: (direction) => ({
+      x: direction < 0 ? 1000 : -1000,
+      opacity: 0,
+      scale: 0.95,
+      zIndex: 0,
+    }),
   };
 
-  const paginate = (newDirection) => {
-    setPage(([page]) => [page + newDirection, newDirection]);
-  };
+  // Memoized pagination handler
+  const paginate = useCallback((newDirection) => {
+    setPage(([prevPage]) => [prevPage + newDirection, newDirection]);
+  }, []);
+
+  // Memoized slide navigation handler
+  const goToSlide = useCallback(
+    (idx) => {
+      setPage([idx, idx > imageIndex ? 1 : -1]);
+    },
+    [imageIndex]
+  );
 
   return (
-    <div className="relative max-w-4xl mx-auto overflow-hidden rounded-lg shadow-lg">
-      <AnimatePresence initial={false}>
+    <div className="relative max-w-5xl mx-auto overflow-hidden rounded-2xl shadow-2xl bg-gradient-to-br from-blue-50 to-gray-100">
+      {/* Slider Content */}
+      <AnimatePresence initial={false} custom={direction}>
         <motion.div
           key={page}
+          custom={direction}
           variants={variants}
           initial="enter"
           animate="center"
-          exit="exit"
-          transition={{ type: "tween", duration: 0.5 }}
-          className="relative flex flex-col md:flex-row items-center bg-white p-6"
+          // exit="exit"
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          className="relative flex flex-col lg:flex-row items-center p-6 lg:p-8 bg-white/95 backdrop-blur-sm"
         >
-          {/* Image */}
-          <img
-            src={successStories[imageIndex].image}
-            alt={successStories[imageIndex].title}
-            className="w-full md:w-1/2 rounded-lg object-cover max-h-64"
-          />
+          {/* Image Section */}
+          <div className="w-full lg:w-1/2">
+            <img
+              src={successStories[imageIndex].image}
+              alt={successStories[imageIndex].alt}
+              className="w-full h-64 lg:h-80 object-cover rounded-xl shadow-md transition-transform duration-300 hover:scale-105"
+              loading="lazy"
+            />
+          </div>
 
-          {/* Text */}
-          <div className="mt-4 md:mt-0 md:ml-6 w-full md:w-1/2">
-            <h2 className="text-2xl font-bold text-gray-800">
+          {/* Text Section */}
+          <div className="w-full lg:w-1/2 mt-6 lg:mt-0 lg:ml-8 flex flex-col justify-center">
+            <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight">
               {successStories[imageIndex].title}
             </h2>
-            <p className="mt-2 text-gray-600">
+            <p className="mt-4 text-lg text-gray-600 leading-relaxed">
               {successStories[imageIndex].description}
             </p>
+            <button className="mt-6 w-fit px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+              Learn More
+            </button>
           </div>
         </motion.div>
       </AnimatePresence>
 
-      {/* Controls */}
-      <div
-        className="absolute top-1/2 -translate-y-1/2 left-2 cursor-pointer select-none text-gray-700 hover:text-gray-900"
+      {/* Navigation Arrows */}
+      <button
         onClick={() => paginate(-1)}
+        className="absolute top-1/2 left-4 transform -translate-y-1/2 p-3 bg-white/80 rounded-full shadow-md hover:bg-white transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        aria-label="Previous slide"
       >
-        &#10094;
-      </div>
-      <div
-        className="absolute top-1/2 -translate-y-1/2 right-2 cursor-pointer select-none text-gray-700 hover:text-gray-900"
+        <svg
+          className="w-6 h-6 text-gray-700"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+      </button>
+      <button
         onClick={() => paginate(1)}
+        className="absolute top-1/2 right-4 transform -translate-y-1/2 p-3 bg-white/80 rounded-full shadow-md hover:bg-white transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        aria-label="Next slide"
       >
-        &#10095;
-      </div>
+        <svg
+          className="w-6 h-6 text-gray-700"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M9 5l7 7-7 7"
+          />
+        </svg>
+      </button>
 
-      {/* Dots */}
-      <div className="flex justify-center mt-4 space-x-2">
+      {/* Pagination Dots */}
+      <div className="flex justify-center space-x-3 py-4">
         {successStories.map((story, idx) => (
           <button
             key={story.id}
-            className={`h-3 w-3 rounded-full ${
-              idx === imageIndex ? "bg-blue-600" : "bg-gray-300"
+            onClick={() => goToSlide(idx)}
+            className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              idx === imageIndex
+                ? "bg-blue-600 scale-125"
+                : "bg-gray-300 hover:bg-gray-400"
             }`}
-            onClick={() => setPage([idx, idx > imageIndex ? 1 : -1])}
             aria-label={`Go to slide ${idx + 1}`}
+            aria-current={idx === imageIndex ? "true" : "false"}
           />
         ))}
       </div>

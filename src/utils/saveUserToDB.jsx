@@ -9,7 +9,7 @@ const saveUserToDB = async (user) => {
   };
 
   try {
-    const res = await axios.post("http://localhost:5000/api/users", newUser);
+    const res = await axios.post("https://mcms-server-seven.vercel.app/api/users", newUser);
     console.log("✅ User saved to DB:", res.data);
   } catch (error) {
     console.error("❌ Failed to save user:", error.message);
